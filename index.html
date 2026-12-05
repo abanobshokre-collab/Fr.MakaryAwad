@@ -95,6 +95,9 @@ tbody tr:hover{background:#fff3c4}
 .profile-row{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dashed #eee;font-size:13px}
 .profile-row:last-child{border-bottom:none}
 
+/* Sync Status Pill */
+#syncBadge{font-size:11px;padding:4px 10px;border-radius:999px;background:rgba(255,248,225,.14);color:#f5d67b;border:1px solid rgba(212,175,55,.45);display:inline-flex;align-items:center;gap:5px}
+
 /* Responsive: Tablet & Mobile */
 @media(max-width:1100px){
   .grid4{grid-template-columns:repeat(2,1fr)}
@@ -128,11 +131,18 @@ tbody tr:hover{background:#fff3c4}
   .cal-nav h3{order:-1;width:100%;margin:4px 0}
 }
 </style>
+
+<!-- Firebase Compat SDKs (App + Realtime Database) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 </head>
 <body>
 <div class="overlay"></div>
 <header>
-  <div class="logo">Fr.Makary Awad</div>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <div class="logo">Fr.Makary Awad</div>
+    <span id="syncBadge">☁️ جاري الاتصال بـ Firebase...</span>
+  </div>
   <div id="topBtns" class="hidden">
     <button class="ghost" id="homeBtn" onclick="showHome()">🏠 الرئيسية</button>
     <button class="ghost" id="passBtn" onclick="changePass()">🔑 الباسورد</button>
@@ -313,6 +323,38 @@ tbody tr:hover{background:#fff3c4}
 </div>
 
 <script>
+// ================= FIREBASE INITIALIZATION =================
+const firebaseConfig = {
+  apiKey: "AIzaSyDqoJGyqfRVA1HLhML95nHH-gZDbqKtPqU",
+  authDomain: "fr-makaryawad.firebaseapp.com",
+  databaseURL: "https://fr-makaryawad-default-rtdb.firebaseio.com",
+  projectId: "fr-makaryawad",
+  storageBucket: "fr-makaryawad.firebasestorage.app",
+  messagingSenderId: "961012053432",
+  appId: "1:961012053432:web:fd19c9c7d434f41f6c0b4d",
+  measurementId: "G-VQPS0LX6BK"
+};
+
+let db = null;
+let portalRef = null;
+let isCloudReady = false;
+
+function setSyncStatus(text, color){
+  let b = document.getElementById('syncBadge');
+  if(!b) return;
+  b.innerText = text;
+  if(color) b.style.color = color;
+}
+
+try {
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.database();
+  portalRef = db.ref('fr_makary_portal');
+} catch(e) {
+  console.error('Firebase init error:', e);
+  setSyncStatus('⚠️ وضع محلي (بدون سحابة)', '#f87171');
+}
+
 let users={Makary:'123','200':'200'};
 try{
   let s=localStorage.getItem('adminPass'); if(s) users.Makary=s;
@@ -329,27 +371,106 @@ function safeParse(key,fallback){
   }catch(e){return fallback;}
 }
 
-let conf=safeParse('conf',[
+const DEFAULT_CONF = [
   {"name":"مثال: مينا سامي","phone":"01000000001","dob":"1995-03-10","job":"محاسب","addr":"القاهرة","marital":"متزوج","qual":"جامعي","needs":"روحية","notes":"متابع","last":"2026-11-20"},
   {"name":"مثال: كيرلس عادل","phone":"01000000002","dob":"2000-12-06","job":"طالب","addr":"الجيزة","marital":"أعزب","qual":"ثانوي","needs":"مادية","notes":"","last":"2026-10-01"}
-]);
+];
 
-let brothers=safeParse('brothers',[
+const DEFAULT_BRO = [
   {"name":"مثال: جرجس فوزي","phone":"01200000001","addr":"شبرا - شارع الترعة","familySize":4,"job":"عامل يومية","lastSupport":"2026-11-25","supportType":"مالي","supportTypeOther":"","supportCycle":"شهري","supportCycleOther":"","notes":"أسرة ملتزمة وتحتاج مساعدة إيجار"},
   {"name":"مثال: مارينا بطرس","phone":"01200000002","addr":"الزيتون","familySize":3,"job":"بدون عمل","lastSupport":"2026-11-01","supportType":"ادويه","supportTypeOther":"","supportCycle":"اسبوعي","supportCycleOther":"","notes":"علاج شهري مزمن"}
-]);
+];
 
-let newlyweds=safeParse('newlyweds',[]);
+let conf=safeParse('conf', DEFAULT_CONF);
+let brothers=safeParse('brothers', DEFAULT_BRO);
+let newlyweds=safeParse('newlyweds', []);
+let events=safeParse('ev', []);
 
-let events=safeParse('ev',[]);
 let nowD=new Date();
 let curY=nowD.getFullYear(), curM=nowD.getMonth();
 
+function normalizeArray(val){
+  if(!val) return [];
+  if(Array.isArray(val)) return val.filter(Boolean);
+  if(typeof val === 'object') return Object.values(val).filter(Boolean);
+  return [];
+}
+
+function refreshActiveViews(){
+  if(!document.getElementById('home').classList.contains('hidden')) renderHome();
+  if(!document.getElementById('conf').classList.contains('hidden')) render();
+  if(!document.getElementById('bro').classList.contains('hidden')) renderBro();
+  if(!document.getElementById('wed').classList.contains('hidden')) renderWed();
+  if(!document.getElementById('cal').classList.contains('hidden')){
+    renderCal();
+    if(selectedDay) openDay(selectedDay);
+  }
+}
+
+function saveLocalOnly(){
+  try{
+    localStorage.setItem('conf',JSON.stringify(conf));
+    localStorage.setItem('brothers',JSON.stringify(brothers));
+    localStorage.setItem('newlyweds',JSON.stringify(newlyweds));
+    localStorage.setItem('ev',JSON.stringify(events));
+  }catch(e){}
+}
+
 function save(){
-  localStorage.setItem('conf',JSON.stringify(conf));
-  localStorage.setItem('brothers',JSON.stringify(brothers));
-  localStorage.setItem('newlyweds',JSON.stringify(newlyweds));
-  localStorage.setItem('ev',JSON.stringify(events));
+  saveLocalOnly();
+  if(portalRef){
+    setSyncStatus('☁️ جاري الحفظ على السحابة...', '#fde047');
+    portalRef.set({
+      conf: conf,
+      brothers: brothers,
+      newlyweds: newlyweds,
+      events: events,
+      passwords: {
+        Makary: users.Makary,
+        '200': users['200']
+      },
+      updatedAt: Date.now()
+    }).then(()=>{
+      setSyncStatus('🟢 متصل ومتزامن (Firebase)', '#4ade80');
+    }).catch((err)=>{
+      console.error('Firebase save error:', err);
+      setSyncStatus('⚠️ تعذر الحفظ السحابي (محفوظ محلياً)', '#f87171');
+    });
+  }
+}
+
+// Listen to real-time updates from Firebase
+if(portalRef){
+  portalRef.on('value', (snapshot)=>{
+    const data = snapshot.val();
+    if(!data){
+      // First time initialization in Firebase: push current local data to cloud
+      isCloudReady = true;
+      save();
+      return;
+    }
+    if(data.conf !== undefined) conf = normalizeArray(data.conf);
+    if(data.brothers !== undefined) brothers = normalizeArray(data.brothers);
+    if(data.newlyweds !== undefined) newlyweds = normalizeArray(data.newlyweds);
+    if(data.events !== undefined) events = normalizeArray(data.events);
+    if(data.passwords){
+      if(data.passwords.Makary){
+        users.Makary = String(data.passwords.Makary);
+        try{ localStorage.setItem('adminPass', users.Makary); }catch(e){}
+      }
+      if(data.passwords['200']){
+        users['200'] = String(data.passwords['200']);
+        try{ localStorage.setItem('secPass', users['200']); }catch(e){}
+      }
+    }
+    saveLocalOnly();
+    isCloudReady = true;
+    setSyncStatus('🟢 متصل ومتزامن (Firebase)', '#4ade80');
+    refreshActiveViews();
+  }, (err)=>{
+    console.error('Firebase listener error:', err);
+    setSyncStatus('⚠️ خطأ في الاتصال بالسحابة', '#f87171');
+  });
 }
 
 function normDigits(str){
@@ -379,6 +500,7 @@ function saveLoginPass(){
     if(acc==='Makary') localStorage.setItem('adminPass',nw);
     else localStorage.setItem('secPass',nw);
   }catch(e){}
+  save();
   document.getElementById('rp_cur').value='';
   document.getElementById('rp_new').value='';
   document.getElementById('rp_conf').value='';
@@ -426,7 +548,7 @@ function changePass(){
   if(cur!==users.Makary)return alert('كلمة المرور الحالية غلط');
   let n=prompt('كلمة المرور الجديدة');
   let c=prompt('تأكيد كلمة المرور الجديدة');
-  if(n&&n===c){users.Makary=n;localStorage.setItem('adminPass',n);alert('تم تغيير الباسورد بنجاح')}
+  if(n&&n===c){users.Makary=n;localStorage.setItem('adminPass',n);save();alert('تم تغيير الباسورد بنجاح')}
   else alert('التأكيد مش مطابق');
 }
 
