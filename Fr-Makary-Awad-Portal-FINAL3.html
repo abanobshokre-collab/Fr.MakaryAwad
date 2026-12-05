@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fr.Makary Awad - Priest Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:Cairo,sans-serif;color:#fff;min-height:100vh;background:#1a120a url('background.jpg') center/cover fixed}
+.overlay{position:fixed;inset:0;background:rgba(20,12,5,.72);z-index:-1}
+header{position:sticky;top:0;background:rgba(15,10,5,.9);backdrop-filter:blur(8px);padding:12px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #d4af37;z-index:10}
+.logo{font-family:'Cinzel Decorative',serif;color:#f5d67b;font-size:28px;text-shadow:0 2px 10px #000}
+button{background:#d4af37;color:#1a120a;border:none;padding:10px 18px;border-radius:10px;font-weight:900;cursor:pointer;font-family:inherit}
+button.ghost{background:transparent;color:#f5d67b;border:1px solid #d4af37}
+.card{background:rgba(255,248,225,.96);color:#222;border-radius:18px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+input,select,textarea{width:100%;padding:10px;border:1px solid #ccc;border-radius:10px;margin:6px 0;font-family:inherit}
+label{font-weight:700;color:#333;font-size:14px}
+.center{max-width:100%;margin:0 auto;padding:22px} #app{max-width:100%} #conf{max-width:100%} table{width:100%;min-width:1250px} .table-scroll{overflow:auto;width:100%;border-radius:12px} .flt-input{width:100%;padding:6px;font-size:12px;margin:0} .panels-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px} @media(max-width:900px){.panels-row{grid-template-columns:1fr}}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+@media(max-width:800px){.grid3{grid-template-columns:1fr 1fr 1fr}.logo{font-size:18px}}
+.home-card{background:rgba(255,248,225,.97);color:#222;border-radius:20px;padding:22px;text-align:center;cursor:pointer;border:3px solid #d4af37;min-height:200px;display:flex;flex-direction:column;justify-content:center}
+.home-card .ic{font-size:52px}
+.home-card h2{margin:10px 0 4px}
+table{width:100%;border-collapse:collapse;background:#fff;color:#222;border-radius:12px;overflow:hidden;font-size:13px}
+th,td{padding:9px;border-bottom:1px solid #eee;text-align:right;white-space:nowrap}
+th{background:#2b1d0e;color:#f5d67b;cursor:pointer}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block}
+.green{background:#22c55e;box-shadow:0 0 10px #22c55e}.red{background:#ef4444;box-shadow:0 0 10px #ef4444}
+.flex{display:flex;gap:16px;align-items:flex-start}.side{width:280px;flex-shrink:0}
+@media(max-width:900px){.flex{flex-direction:column}.side{width:100%}}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:820px;margin:0 auto} #cal .card{max-width:860px;margin:0 auto} #cal .card + .card{margin-top:14px}
+.cal div{background:#fff;color:#222;border-radius:8px;min-height:56px;padding:4px;font-size:11px;line-height:1.3}
+.cal .today{outline:3px solid #d4af37;background:#fff7d6}
+.ev{border-radius:5px;padding:1px 4px;margin:1px 0;color:#fff;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hidden{display:none}
+#conf.sec-narrow{max-width:none}
+#conf.sec-narrow #secBox{max-width:620px;margin:0 auto}
+#conf.sec-narrow #secBox .card{padding:12px 16px}
+#conf.sec-narrow #secBox h3{font-size:16px;margin:0 0 4px}
+#conf.sec-narrow #secBox p{margin:0 0 8px}
+#conf.sec-narrow #secBox label{font-size:12px;margin:2px 0}
+#conf.sec-narrow #secBox input{padding:7px 10px;font-size:13px;margin-bottom:6px}
+#conf.sec-narrow #secBox button{padding:9px;font-size:14px}
+#conf.sec-narrow .table-scroll{width:100%}
+#conf.sec-narrow table{width:100%;font-size:13px}
+
+#calWrap{display:flex;gap:14px;align-items:flex-start}
+#calWrap .cal-card{flex:1;min-width:0}
+#calDayPanel{width:300px;flex-shrink:0;position:sticky;top:10px}
+#calDayPanel .day-ev{background:#fff;border-radius:10px;padding:10px;margin:8px 0;border-right:4px solid #d4af37}
+.cal div.sel-day{outline:3px solid #d4af37;box-shadow:0 0 0 2px #8a6d1a}
+@media(max-width:900px){#calWrap{flex-direction:column}#calDayPanel{width:100%;position:static}}
+ .sum{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0} .sum>div{background:#fff;border-radius:14px;padding:12px;text-align:center;border:1px solid #e5d9a0} .sum b{font-size:22px;display:block} .sum span{font-size:12px;color:#666} tbody tr:nth-child(even){background:#fffaf0} tbody tr:hover{background:#fff3c4} thead th{position:sticky;top:0} #confSearch{margin:10px 0}
+</style></head>
+<body><div class="overlay"></div>
+<header><div class="logo">Fr.Makary Awad</div><div id="topBtns" class="hidden"><button class="ghost" id="homeBtn" onclick="showHome()">🏠 الرئيسية</button> <button class="ghost" id="passBtn" onclick="changePass()">تغيير الباسورد</button> <button onclick="logout()">خروج</button></div></header>
+
+<div id="login" class="center" style="max-width:420px;padding-top:60px">
+<div class="card" style="text-align:center"><div style="font-family:'Cinzel Decorative',serif;color:#8a6d1a;font-size:26px">Fr.Makary Awad</div><p style="color:#666">Priest Portal - دخول</p>
+<label>اسم المستخدم</label><input id="u" placeholder="اكتب اسم المستخدم" autocomplete="username" onkeydown="if(event.key==='Enter')doLogin()">
+<label>كلمة المرور</label><input id="p" type="password" placeholder="اكتب كلمة المرور" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+<div style="text-align:right"><label style="font-weight:400;font-size:13px"><input type="checkbox" style="width:auto" onclick="document.getElementById('p').type=this.checked?'text':'password'"> إظهار كلمة المرور</label></div>
+<div id="err" style="color:red;min-height:22px"></div><button style="width:100%;margin-top:10px" onclick="doLogin()">دخول</button>
+<div id="dbg" style="font-size:12px;color:#888;margin-top:6px"></div>
+<p style="font-size:12px;color:#888;margin-top:8px">لو الدخول مش راضي يشتغل خالص، دوس: <a href="#" onclick="localStorage.clear();location.reload();return false;">مسح البيانات المحفوظة وإعادة التشغيل</a></p></div></div>
+
+<div id="app" class="center hidden">
+<div id="home">
+<h2 style="text-align:center">أهلاً بيك يا أبونا مكاري 🙏</h2>
+<div class="grid3">
+<div class="home-card" onclick="openTab('conf')"><div class="ic">✝️</div><h2>الاعترافات</h2><p>قايمة المعترفين والمتابعة والتدريب الروحي</p></div>
+<div class="home-card" onclick="openTab('bro')"><div class="ic">❤️</div><h2>متابعة إخوة الرب</h2><p>Special Case - هنظبطها مع بعض</p></div>
+<div class="home-card" onclick="openTab('cal')"><div class="ic">📅</div><h2>مواعيد وقداسات</h2><p>الكالندر ومواعيدك وقداساتك</p></div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px">
+<div class="card"><h3>بكرة عندك إيه؟ - <span id="tomDate"></span></h3><div id="tomList"></div></div>
+<div class="card"><h3>النهاردة - <span id="todayDate"></span></h3><div id="todayList"></div></div>
+</div>
+</div>
+
+<div id="conf" class="hidden">
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><h2 style="margin:0">الاعترافات - <span id="confCount" style="color:#f5d67b"></span></h2><button id="addBtn" onclick="addConf()">+ إضافة معترف</button></div>
+<p style="font-size:13px;color:#ffe9a8">💡 دوس على اسم أي عمود عشان ترتب، واكتب في الخانة اللي تحت كل عمود عشان تفلتر. <button class="ghost" onclick="clearFilters()">مسح كل الفلاتر</button></p>
+<div id="secBox" class="hidden">
+<div class="card"><h3>➕ تسجيل معترف جديد (سكرتارية) - الكشف تحت بيوري أعمدتك بس</h3><p style="color:#666;font-size:13px">سجل البيانات دي بس، ومش هتشوف أي بيانات تانية.</p>
+<label>اسم المعترف</label><input id="s_name" placeholder="اسم المعترف">
+<label>رقم الموبايل</label><input id="s_phone" placeholder="رقم الموبايل">
+<label>تاريخ الميلاد</label><input type="date" id="s_dob">
+<label>تاريخ آخر اعتراف</label><input type="date" id="s_last">
+<div id="secMsg" style="color:green;font-weight:700;min-height:22px"></div>
+<button onclick="saveSec()" style="width:100%">💾 حفظ التسجيل</button></div></div>
+<div id="confSummary" class="sum"></div>
+<input id="confSearch" placeholder="🔍 ابحث بالاسم أو الموبايل..." oninput="render()">
+<div class="table-scroll" id="confTableWrap"><table><thead><tr id="thead"></tr><tr id="frow"></tr></thead><tbody id="tbody"></tbody></table></div>
+<div class="panels-row" id="adminPanels"><div class="card"><h3>🔴 تنبيهات المتأخرين <span id="lateCount"></span></h3><div id="lateList"></div></div><div class="card"><h3>🎂 أعياد الميلاد</h3><div id="bList"></div></div></div>
+</div>
+
+<div id="bro" class="hidden"><div class="card"><h2>متابعة إخوة الرب</h2><p>Special Case - قولي هتحط فيها إيه وهنعملها مع بعض.</p><button onclick="showHome()">رجوع للرئيسية</button></div></div>
+
+<div id="cal" class="hidden"><div id="calWrap"><div class="card cal-card"><h2>📅 المواعيد والقداسات</h2><div style="display:flex;gap:10px;align-items:center"><button onclick="moveM(-1)">‹</button><h3 id="calTitle" style="flex:1;text-align:center"></h3><button onclick="moveM(1)">›</button><button onclick="goToday()">اليوم</button><button onclick="openEventForm(-1)">+ معاد جديد</button></div><div class="cal" id="calGrid" style="margin-top:12px"></div><p style="font-size:13px;color:#666">💡 دوس على أي يوم، مواعيده هتطلع في الجنب، وتقدر تعدلها من هناك.</p></div><div class="card" id="calDayPanel"><h3>📅 مواعيد اليوم</h3><div id="dayPanelBody"><p style="color:#666">دوس على أي يوم في الكالندر، ومواعيده هتظهر هنا في الجنب.</p></div></div></div><div class="card" style="margin-top:16px"><h3>📋 كل مواعيدك - تعديل سريع</h3><div id="evList"></div></div></div>
+</div>
+
+<div id="modal" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.6);align-items:center;justify-content:center;z-index:50;display:none" onclick="if(event.target===this)closeModal()"><div class="card" style="width:95%;max-width:560px;max-height:90vh;overflow:auto"><div id="modalBody"></div><button class="ghost" onclick="closeModal()">إغلاق</button></div></div>
+
+<script>
+let users={Makary:'123','200':'200'};
+try{let s=localStorage.getItem('adminPass'); if(s) users.Makary=s;}catch(e){}
+let role='admin';
+function safeParse(key,fallback){try{let v=localStorage.getItem(key); if(!v) return fallback; let p=JSON.parse(v); return Array.isArray(p)?p:fallback;}catch(e){return fallback;}}
+let conf=safeParse('conf',[{"name":"مثال: مينا سامي","phone":"01000000001","dob":"1995-03-10","job":"محاسب","addr":"القاهرة","marital":"متزوج","qual":"جامعي","needs":"روحية","notes":"متابع","last":"2026-11-20"},{"name":"مثال: كيرلس عادل","phone":"01000000002","dob":"2000-12-06","job":"طالب","addr":"الجيزة","marital":"أعزب","qual":"ثانوي","needs":"مادية","notes":"","last":"2026-10-01"}]);
+let events=safeParse('ev',[]);
+let curY=2026, curM=11;
+function save(){localStorage.setItem('conf',JSON.stringify(conf));localStorage.setItem('ev',JSON.stringify(events))}
+function doLogin(){
+  try{
+    let rawU=document.getElementById('u').value||'', rawP=document.getElementById('p').value||'';
+    // Remove invisible chars + Arabic-English keyboard mixups: م = m? No, keep simple: trim + remove spaces inside
+    let u=rawU.replace(/[\u200e\u200f\u202a-\u202e\u00a0]/g,'').trim();
+    let p=rawP.replace(/[\u200e\u200f\u202a-\u202e\u00a0]/g,'').trim();
+    document.getElementById('dbg').innerText='جربت تدخل بـ: ['+u+'] - طول الباسورد: '+p.length+' حرف';
+    if(!u||!p){document.getElementById('err').innerText='اكتب اسم المستخدم وكلمة المرور الأول';return;}
+    // Secretary: 200 / 200 - accept even with Arabic digits ٢٠٠
+    let normP=p.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+    let normU=u.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+    let isSec=(normU==='200'&&normP==='200');
+    let isAdmin=(normU.toLowerCase()==='makary'&&normP===users.Makary);
+    if(isSec||isAdmin){
+      role=isSec?'sec':'admin';
+      document.getElementById('err').innerText='';document.getElementById('dbg').innerText='تم الدخول بنجاح...';
+      document.getElementById('login').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('topBtns').classList.remove('hidden');
+      if(role==='sec'){let hb=document.getElementById('homeBtn'); if(hb) hb.style.display='none'; let pb=document.getElementById('passBtn'); if(pb) pb.style.display='none'; document.querySelectorAll('.home-card').forEach(c=>{c.style.display='none'}); openTab('conf');}else{let hb=document.getElementById('homeBtn'); if(hb) hb.style.display='inline-block'; let pb=document.getElementById('passBtn'); if(pb) pb.style.display='inline-block'; document.querySelectorAll('.home-card').forEach(c=>{c.style.display='flex'}); showHome();}
+    } else {
+      document.getElementById('err').innerText='اسم المستخدم أو كلمة المرور غلط - اتأكد ان الكيبورد انجليزي، والباسورد '+users.Makary.length+' حروف';
+    }
+  }catch(err){ document.getElementById('err').innerText='حصل خطأ: '+err.message; }
+}
+function logout(){location.reload()}
+function changePass(){if(role!=='admin')return;let cur=prompt('كلمة المرور الحالية'); if(cur!==users.Makary)return alert('كلمة المرور الحالية غلط'); let n=prompt('كلمة المرور الجديدة'); let c=prompt('تأكيد كلمة المرور الجديدة'); if(n&&n===c){users.Makary=n;localStorage.setItem('adminPass',n);alert('تم تغيير الباسورد بنجاح')}else alert('التأكيد مش مطابق')}
+function showHome(){ if(role==='sec'){openTab('conf');return;} hideAll();document.getElementById('home').classList.remove('hidden');renderHome()}
+function hideAll(){['home','conf','bro','cal'].forEach(id=>document.getElementById(id).classList.add('hidden'))}
+function openTab(t){ if(role==='sec'&&t!=='conf'){t='conf';} hideAll();document.getElementById(t).classList.remove('hidden'); if(t==='conf')render(); if(t==='cal')renderCal(); }
+function daysAgo(d){if(!d)return 9999; return Math.floor((new Date()-new Date(d))/86400000)}
+let sortKey='name', sortDir=1, filters={};
+function setSort(k){ if(sortKey===k) sortDir*=-1; else {sortKey=k; sortDir=1;} render(); }
+function setFilter(k,val){ filters[k]=val; render(); }
+function clearFilters(){ filters={}; document.querySelectorAll('.flt-input').forEach(i=>i.value=''); render(); }
+function getCols(){ return role==='sec' ? [['status','الحالة'],['name','اسم المعترف'],['phone','رقم الموبايل'],['dob','تاريخ الميلاد'],['last','تاريخ آخر اعتراف']] : [['status','الحالة'],['name','اسم المعترف'],['phone','رقم الموبايل'],['dob','تاريخ الميلاد'],['job','الوظيفة'],['addr','العنوان'],['marital','الحالة الاجتماعية'],['qual','المؤهل'],['needs','الاحتياجات'],['notes','ملحوظات'],['last','تاريخ آخر اعتراف']]; }
+function filterInputFor(key){ if(key==='status') return '<select class="flt-input" onchange="setFilter(\'status\',this.value)"><option value="">الكل</option><option value="ok" '+(filters.status==='ok'?'selected':'')+'>منتظم 🟢</option><option value="late" '+(filters.status==='late'?'selected':'')+'>متأخر 🔴</option></select>'; if(key==='marital') return '<select class="flt-input" onchange="setFilter(\'marital\',this.value)"><option value="">الكل</option>'+['أعزب','متزوج','أرمل','مطلق'].map(o=>'<option '+(filters.marital===o?'selected':'')+'>'+o+'</option>').join('')+'</select>'; if(key==='needs') return '<select class="flt-input" onchange="setFilter(\'needs\',this.value)"><option value="">الكل</option>'+['مادية','روحية','نفسية','طبية','غيرها'].map(o=>'<option '+(filters.needs===o?'selected':'')+'>'+o+'</option>').join('')+'</select>'; if(key==='dob'||key==='last') return '<input type="date" class="flt-input" value="'+(filters[key]||'')+'" onchange="setFilter(\''+key+'\',this.value)">'; return '<input class="flt-input" placeholder="فلتر..." value="'+(filters[key]||'')+'" oninput="setFilter(\''+key+'\',this.value)">'; }
+
+function updateCounters(){ let el=document.getElementById('confSummary'); if(!el) return; let total=conf.length, reg=conf.filter(c=>daysAgo(c.last)<=30).length, lateN=total-reg; let todayD=new Date(), bToday=conf.filter(c=>{ if(!c.dob) return false; let d=new Date(c.dob); return d.getDate()===todayD.getDate()&&d.getMonth()===todayD.getMonth(); }).length; let trTotal=conf.reduce((s,c)=>s+(c.trainings?c.trainings.length:0),0); if(role==='sec'){ el.innerHTML='<div><b>'+total+'</b><span>إجمالي المسجلين عندك</span></div><div><b>'+reg+'</b><span>معترفين آخر 30 يوم</span></div><div><b>'+lateN+'</b><span>متأخرين عن الاعتراف</span></div><div><b>'+bToday+'</b><span>عيد ميلاد النهاردة 🎂</span></div>'; } else { el.innerHTML='<div><b>'+total+'</b><span>إجمالي المعترفين</span></div><div><b>'+reg+'</b><span>منتظمين</span></div><div><b>'+lateN+'</b><span>متأخرين</span></div><div><b>'+trTotal+'</b><span>تدريب روحي مسجل 📖</span></div>'; } }
+function render(){
+ let isSec = (role==='sec'); let confEl=document.getElementById('conf'); if(confEl) confEl.classList.toggle('sec-narrow', isSec);
+ let secBox=document.getElementById('secBox'); if(secBox) secBox.classList.toggle('hidden', !isSec);
+ let tw=document.getElementById('confTableWrap'); if(tw) tw.style.display='block';
+ let ap=document.getElementById('adminPanels'); if(ap) ap.style.display=isSec?'none':'grid';
+ let ab=document.getElementById('addBtn'); if(ab) ab.style.display=isSec?'none':'inline-block';
+ if(isSec){ let sl=document.getElementById('s_last'); if(sl&&!sl.value) sl.value=new Date().toISOString().slice(0,10); /* sec continues to render table with 4 cols only */ }
+ let cols=getCols();
+ updateCounters(); let q=(document.getElementById('confSearch')?document.getElementById('confSearch').value||'':'').trim();
+ document.getElementById('thead').innerHTML=cols.map(c=>'<th><span style="cursor:pointer" onclick="setSort(\''+c[0]+'\')">'+c[1]+' '+(sortKey===c[0]?(sortDir===1?'▲':'▼'):'⇅')+'</span></th>').join('')+(role==='admin'?'<th>تحكم</th>':'');
+ document.getElementById('frow').innerHTML=cols.map(c=>'<th style="background:#3a2a12;padding:4px">'+filterInputFor(c[0])+'</th>').join('')+(role==='admin'?'<th style="background:#3a2a12"></th>':'');
+ document.getElementById('adminPanels').style.display=role==='sec'?'none':'grid';
+ let rows=[...conf];
+ if(q) rows=rows.filter(c=> (c.name||'').includes(q)||(c.phone||'').includes(q));
+ rows=rows.filter(c=> cols.every(col=>{ let k=col[0], fv=(filters[k]||'').toString().trim().toLowerCase(); if(!fv) return true; if(k==='status'){ let ok=daysAgo(c.last)<=30; return fv==='ok'?ok:!ok; } let v=(c[k]||'').toString().toLowerCase(); return v.includes(fv); }));
+ rows.sort((a,b)=>{ let av=a[sortKey]||'', bv=b[sortKey]||''; if(sortKey==='status'){ av=daysAgo(a.last)<=30?0:1; bv=daysAgo(b.last)<=30?0:1; return (av-bv)*sortDir; } if(sortKey==='dob'||sortKey==='last'){ av=new Date(av||'1900-01-01'); bv=new Date(bv||'1900-01-01'); return (av-bv)*sortDir; } return String(av).localeCompare(String(bv),'ar')*sortDir; });
+ document.getElementById('confCount').innerText=rows.length+' معترف';
+ document.getElementById('tbody').innerHTML=rows.map(c=>{let idx=conf.indexOf(c), d=daysAgo(c.last), ok=d<=30; let cells=cols.map(col=>{ if(col[0]==='status') return '<td><span class="dot '+(ok?'green':'red')+'"></span> '+(ok?'منتظم':'متأخر')+'<br><small>منذ '+d+' يوم</small></td>'; if(col[0]==='name'&&role==='admin') return '<td><a href="#" onclick="openProfile('+idx+');return false;" style="color:#8a6d1a;font-weight:900;text-decoration:underline">'+(c.name||'')+' 👤</a></td>'; return '<td>'+(c[col[0]]||'')+'</td>'; }).join(''); return '<tr>'+cells+(role==='admin'?'<td><button onclick="editConf('+idx+')">تعديل</button> <button onclick="delConf('+idx+')">حذف</button></td>':'')+'</tr>'}).join('')||'<tr><td colspan="12" style="text-align:center;padding:20px">مفيش نتايج بالفلاتر دي</td></tr>';
+ updateCounters();
+ let late=conf.filter(c=>daysAgo(c.last)>30); document.getElementById('lateCount').innerText='('+late.length+')'; document.getElementById('lateList').innerHTML=late.map(c=>'<div>🔴 '+c.name+' - منذ '+daysAgo(c.last)+' يوم</div>').join('')||'لا يوجد متأخرين - الكل منتظم 🎉';
+ let today=new Date(); document.getElementById('bList').innerHTML=conf.map(c=>{let dt=new Date(c.dob); return {c, diff:(dt.getMonth()-today.getMonth())*30+(dt.getDate()-today.getDate())}}).filter(x=>x.diff>=0&&x.diff<=30).map(x=>'<div>🎂 '+x.c.name+' - '+x.c.dob+' (بعد '+x.diff+' يوم)</div>').join('')||'لا توجد أعياد ميلاد قريبة';
+}
+function addConf(){ if(role==='sec'){ let name=prompt('اسم المعترف'), phone=prompt('رقم الموبايل'), dob=prompt('تاريخ الميلاد YYYY-MM-DD'), last=prompt('تاريخ الاعتراف - النهاردة', new Date().toISOString().slice(0,10)); if(name){conf.push({name,phone,dob,last,job:'',addr:'',marital:'',qual:'',needs:'',notes:''}); save(); render();} } else { openForm(-1)} }
+function openForm(idx){ let c=idx>=0?conf[idx]:{name:'',phone:'',dob:'',job:'',addr:'',marital:'متزوج',qual:'',needs:'روحية',notes:'',last:new Date().toISOString().slice(0,10)}; openModal('<h3>'+(idx>=0?'تعديل معترف':'إضافة معترف')+'</h3><label>اسم المعترف</label><input id="f_name" value="'+c.name+'"><label>رقم الموبايل</label><input id="f_phone" value="'+c.phone+'"><label>تاريخ الميلاد</label><input type="date" id="f_dob" value="'+c.dob+'"><label>الوظيفة</label><input id="f_job" value="'+c.job+'"><label>العنوان</label><input id="f_addr" value="'+c.addr+'"><label>الحالة الاجتماعية</label><select id="f_marital"><option>أعزب</option><option>متزوج</option><option>أرمل</option><option>مطلق</option></select><label>المؤهل</label><input id="f_qual" value="'+c.qual+'"><label>الاحتياجات</label><select id="f_needs"><option>مادية</option><option>روحية</option><option>نفسية</option><option>طبية</option><option>غيرها</option></select><label>ملحوظات</label><textarea id="f_notes">'+c.notes+'</textarea><label>تاريخ آخر اعتراف</label><input type="date" id="f_last" value="'+c.last+'"><button onclick="saveForm('+idx+')">حفظ</button>'); document.getElementById('f_marital').value=c.marital; document.getElementById('f_needs').value=c.needs; }
+function saveSec(){let n=(document.getElementById('s_name').value||'').trim(), ph=(document.getElementById('s_phone').value||'').trim(), dob=document.getElementById('s_dob').value, last=document.getElementById('s_last').value||new Date().toISOString().slice(0,10); if(!n){document.getElementById('secMsg').style.color='red';document.getElementById('secMsg').innerText='اكتب اسم المعترف الأول';return;} conf.push({name:n,phone:ph,dob:dob,last:last,job:'',addr:'',marital:'',qual:'',needs:'',notes:''}); save(); render(); document.getElementById('s_name').value='';document.getElementById('s_phone').value='';document.getElementById('s_dob').value='';document.getElementById('s_last').value=new Date().toISOString().slice(0,10); let m=document.getElementById('secMsg'); m.style.color='green'; m.innerText='✅ تم حفظ '+n+' بنجاح - سجل اللي بعده';}
+
+function openProfile(idx){
+  let c=conf[idx]; if(!c.trainings) c.trainings=[];
+  let photo=c.photo?'<img src="'+c.photo+'" style="width:110px;height:110px;object-fit:cover;border-radius:50%;border:3px solid #d4af37">':'<div style="width:110px;height:110px;border-radius:50%;background:#eee;display:flex;align-items:center;justify-content:center;font-size:40px;border:3px solid #d4af37">👤</div>';
+  openModal('<div style="text-align:center">'+photo+'<h2 style="margin:8px 0 2px">'+(c.name||'')+'</h2><p style="color:#666;margin:0">بروفايل المعترف - دوس على الاسم في الجدول عشان تفتحه</p><label>صورة المعترف</label><input type="file" accept="image/*" onchange="uploadPhoto('+idx+',this)"></div>'
+  +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">'
+  +'<div><label>رقم الموبايل</label><input id="p_phone" value="'+(c.phone||'')+'"></div>'
+  +'<div><label>تاريخ الميلاد</label><input type="date" id="p_dob" value="'+(c.dob||'')+'"></div>'
+  +'<div><label>الوظيفة</label><input id="p_job" value="'+(c.job||'')+'"></div>'
+  +'<div><label>العنوان</label><input id="p_addr" value="'+(c.addr||'')+'"></div>'
+  +'<div><label>الحالة الاجتماعية</label><select id="p_marital"><option>أعزب</option><option>متزوج</option><option>أرمل</option><option>مطلق</option></select></div>'
+  +'<div><label>المؤهل</label><input id="p_qual" value="'+(c.qual||'')+'"></div>'
+  +'<div><label>الاحتياجات</label><select id="p_needs"><option>مادية</option><option>روحية</option><option>نفسية</option><option>طبية</option><option>غيرها</option></select></div>'
+  +'<div><label>تاريخ آخر اعتراف</label><input type="date" id="p_last" value="'+(c.last||'')+'"></div>'
+  +'</div><label>ملحوظات</label><textarea id="p_notes">'+(c.notes||'')+'</textarea>'
+  +'<button onclick="saveProfile('+idx+')">💾 حفظ بيانات البروفايل</button>'
+  +'<div style="background:#fff7d6;border-radius:12px;padding:12px;margin-top:14px"><h3 style="margin:0 0 8px">📖 التدريب الروحي</h3>'
+  +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label>تاريخ التدريب</label><input type="date" id="tr_date" value="'+new Date().toISOString().slice(0,10)+'"></div><div><label>نوع التدريب</label><select id="tr_type"><option>اعتراف</option><option>إرشاد روحي</option><option>صلاة</option><option>قراءة كتاب مقدس</option><option>صوم</option><option>خدمة</option><option>خلوة</option><option>أخرى</option></select></div></div>'
+  +'<label>ملحوظات التدريب</label><textarea id="tr_notes" placeholder="عمل إيه في التدريب ده؟"></textarea>'
+  +'<label>التقييم</label><select id="tr_eval"><option>ممتاز ⭐⭐⭐</option><option>جيد جدا ⭐⭐</option><option>جيد ⭐</option><option>محتاج متابعة</option></select>'
+  +'<button onclick="addTraining('+idx+')">+ إضافة تدريب</button>'
+  +'<div style="margin-top:10px;border-top:1px solid #e5d9a0;padding-top:8px">'+(c.trainings.length?c.trainings.map((tr,ti)=>'<div style="background:#fff;border-radius:10px;padding:8px;margin:6px 0;border-right:4px solid #d4af37"><b>'+tr.date+' - '+tr.type+'</b> <span style="color:#8a6d1a">'+(tr.eval||'')+'</span><br><small>'+(tr.notes||'')+'</small><br><button class="ghost" style="color:red;border-color:red;padding:4px 10px" onclick="delTraining('+idx+','+ti+')">حذف التدريب</button></div>').join(''):'<p style="color:#888">لسه مفيش تدريبات مسجلة للمعترف ده.</p>')+'</div></div>');
+  document.getElementById('p_marital').value=c.marital||'متزوج'; document.getElementById('p_needs').value=c.needs||'روحية';
+}
+function saveProfile(idx){let c=conf[idx]; c.phone=v('p_phone'); c.dob=v('p_dob'); c.job=v('p_job'); c.addr=v('p_addr'); c.marital=v('p_marital'); c.qual=v('p_qual'); c.needs=v('p_needs'); c.last=v('p_last'); c.notes=v('p_notes'); save(); closeModal(); render(); alert('تم حفظ بروفايل '+c.name);}
+function addTraining(idx){let c=conf[idx]; if(!c.trainings) c.trainings=[]; let d=document.getElementById('tr_date').value, ty=document.getElementById('tr_type').value, no=document.getElementById('tr_notes').value, ev=document.getElementById('tr_eval').value; if(!d){alert('اختر تاريخ التدريب');return;} c.trainings.unshift({date:d,type:ty,notes:no,eval:ev}); save(); closeModal(); openProfile(idx); render();}
+function delTraining(idx,ti){if(confirm('حذف التدريب ده؟')){conf[idx].trainings.splice(ti,1); save(); closeModal(); openProfile(idx); render();}}
+function uploadPhoto(idx,input){let f=input.files[0]; if(!f) return; let r=new FileReader(); r.onload=()=>{conf[idx].photo=r.result; save(); closeModal(); openProfile(idx); render();}; r.readAsDataURL(f);}
+function saveForm(idx){let o={name:v('f_name'),phone:v('f_phone'),dob:v('f_dob'),job:v('f_job'),addr:v('f_addr'),marital:v('f_marital'),qual:v('f_qual'),needs:v('f_needs'),notes:v('f_notes'),last:v('f_last')}; if(idx>=0)conf[idx]=o; else conf.push(o); save(); closeModal(); render();}
+function v(id){return document.getElementById(id).value}
+function editConf(i){openForm(i)} function delConf(i){if(confirm('حذف '+conf[i].name+' ؟')){conf.splice(i,1);save();render();}}
+function closeModal(){let m=document.getElementById('modal');m.classList.add('hidden');m.style.display='none'}
+function openModal(html){html='<div style="text-align:left"><button class="ghost" style="color:#333;border-color:#999" onclick="closeModal()">✕ إغلاق</button></div>'+html;let m=document.getElementById('modal');m.classList.remove('hidden');m.style.display='flex';document.getElementById('modalBody').innerHTML=html}
+function renderHome(){let t=new Date(); t.setDate(t.getDate()+1); let td=t.toISOString().slice(0,10), today=new Date().toISOString().slice(0,10); document.getElementById('tomDate').innerText=td; document.getElementById('todayDate').innerText=today; document.getElementById('tomList').innerHTML=events.filter(e=>e.date===td).map(e=>'<div>⏰ '+e.time+' - '+e.title+' ('+e.type+')</div>').join('')||'مفيش حاجة بكرة - يوم فاضي 🎉'; document.getElementById('todayList').innerHTML=events.filter(e=>e.date===today).map(e=>'<div>⏰ '+e.time+' - '+e.title+' ('+e.type+')</div>').join('')||'مفيش حاجة النهاردة';}
+function renderCal(){let first=new Date(curY,curM,1), days=new Date(curY,curM+1,0).getDate(); document.getElementById('calTitle').innerText=first.toLocaleDateString('ar-EG',{month:'long',year:'numeric'}); let html=['سبت','أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة'].map(d=>'<div style="background:#d4af37;color:#222;font-weight:900;text-align:center;min-height:30px">'+d+'</div>').join(''); let offset=(first.getDay()+1)%7; for(let i=0;i<offset;i++)html+='<div style="opacity:.3"></div>'; for(let d=1;d<=days;d++){let ds=curY+'-'+String(curM+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'); let evs=events.filter(e=>e.date===ds); let isToday=ds===new Date().toISOString().slice(0,10); html+='<div class="'+(isToday?'today':'')+'" onclick="openDay(\''+ds+'\')"><b>'+d+'</b>'+(isToday?' <span>اليوم</span>':'')+evs.map(e=>{let gi=events.indexOf(e); return '<button class="ev" style="background:'+col(e.type)+';border:none;width:100%;text-align:right;cursor:pointer" onclick="event.stopPropagation();openEventForm('+gi+')">'+(e.time||'')+' '+e.title+'</button>'}).join('')+'</div>'} document.getElementById('calGrid').innerHTML=html; renderCalList();}
+function renderCalList(){let list=[...events].map((e,i)=>({...e,_i:i})); list.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)); let el=document.getElementById('evList'); if(el) el.innerHTML=list.map(e=>'<div style="display:flex;gap:10px;align-items:center;background:#fff;border-radius:12px;padding:10px;margin:8px 0;border-right:6px solid '+col(e.type)+'"><div style="min-width:95px;text-align:center"><b>'+e.date+'</b><br><span>'+(e.time||'')+'</span></div><div style="flex:1"><b>'+e.title+'</b> ('+e.type+')<br><small>'+(e.loc||'')+'</small></div><button onclick="openEventForm('+e._i+')">✏️ تعديل</button><button onclick="deleteEvent('+e._i+')">🗑️ حذف</button></div>').join('')||'<p style="color:#666">مفيش مواعيد</p>';}
+function col(t){return t==='قداس'?'#b48a00':t==='موعد'?'#2563eb':t==='زيارة'?'#16a34a':t==='اجتماع'?'#7c3aed':t==='اعترافات'?'#0d9488':'#ea580c'}
+function moveM(n){curM+=n; if(curM>11){curM=0;curY++} if(curM<0){curM=11;curY--} renderCal()}
+function goToday(){let n=new Date();curY=n.getFullYear();curM=n.getMonth();renderCal()}
+let selectedDay='';
+function openDay(ds){ selectedDay=ds; let evs=events.filter(e=>e.date===ds); let body=document.getElementById('dayPanelBody'); if(!body){return;} body.innerHTML='<h3 style="margin:0 0 6px">📅 مواعيد '+ds+'</h3>'+(evs.map(e=>{let gi=events.indexOf(e); return '<div class="day-ev"><b>'+(e.time||'')+' - '+e.title+'</b><br><small>'+e.type+(e.loc?' - '+e.loc:'')+'</small><br><small>'+(e.notes||'')+'</small><br><button onclick="openEventForm('+gi+')">✏️ تعديل</button> <button class="ghost" style="color:red;border-color:red" onclick="deleteEventFromDay('+gi+')">🗑️ حذف</button></div>'}).join('')||'<p style="color:#666">مفيش مواعيد في اليوم ده.</p>')+'<button onclick="openEventForm(-1,\''+ds+'\')" style="width:100%">+ إضافة معاد في اليوم ده</button>'; renderCalGridOnly(); }
+function deleteEventFromDay(gi){ deleteEvent(Number(gi)); if(selectedDay) openDay(selectedDay); }
+function renderCalGridOnly(){ /* re-render calendar grid only to highlight selected day, without losing side panel */ let g=document.getElementById('calGrid'); if(!g) return; let first=new Date(curY,curM,1), days=new Date(curY,curM+1,0).getDate(); let html=['سبت','أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة'].map(d=>'<div style="background:#d4af37;color:#222;font-weight:900;text-align:center;min-height:30px">'+d+'</div>').join(''); let offset=(first.getDay()+1)%7; for(let i=0;i<offset;i++)html+='<div style="opacity:.3"></div>'; for(let d=1;d<=days;d++){let ds=curY+'-'+String(curM+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'); let evs=events.filter(e=>e.date===ds); let isToday=ds===new Date().toISOString().slice(0,10); let isSel=ds===selectedDay; html+='<div class="'+(isToday?'today':'')+(isSel?' sel-day':'')+'" onclick="openDay(\''+ds+'\')"><b>'+d+'</b>'+(isToday?' <span>اليوم</span>':'')+evs.map(e=>{let gi=events.indexOf(e); return '<button class="ev" style="background:'+col(e.type)+';border:none;width:100%;text-align:right;cursor:pointer" onclick="event.stopPropagation();openEventForm('+gi+')">'+(e.time||'')+' '+e.title+'</button>'}).join('')+'</div>';} g.innerHTML=html; }
+function openEventForm(idx,presetDate){let e=idx>=0?events[idx]:{title:'',type:'قداس',date:presetDate||new Date().toISOString().slice(0,10),time:'08:00',endTime:'09:00',loc:'',notes:''}; openModal('<h3>'+(idx>=0?'✏️ تعديل معاد':'➕ معاد جديد')+'</h3><label>عنوان المعاد</label><input id="e_title" value="'+e.title+'"><label>النوع</label><select id="e_type"><option>قداس</option><option>موعد</option><option>زيارة</option><option>اجتماع</option><option>اعترافات</option><option>مناسبة</option></select><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><div><label>التاريخ</label><input type="date" id="e_date" value="'+e.date+'"></div><div><label>من الساعة</label><input type="time" id="e_time" value="'+e.time+'"></div><div><label>للساعة</label><input type="time" id="e_end" value="'+(e.endTime||'09:00')+'"></div></div><label>المكان</label><input id="e_loc" value="'+(e.loc||'')+'"><label>ملاحظات</label><textarea id="e_notes">'+(e.notes||'')+'</textarea><button onclick="saveEvent('+idx+')">💾 حفظ</button>'+(idx>=0?'<button class="ghost" style="color:red;border-color:red" onclick="deleteEvent('+idx+')">🗑️ حذف</button>':'')); document.getElementById('e_type').value=e.type;}
+function saveEvent(idx){let o={title:v('e_title'),type:v('e_type'),date:v('e_date'),time:v('e_time'),endTime:v('e_end'),loc:v('e_loc'),notes:v('e_notes')}; if(!o.title)return alert('اكتب عنوان المعاد الأول'); if(idx>=0)events[idx]=o; else events.push(o); save(); closeModal(); renderCal(); if(selectedDay) openDay(selectedDay); renderHome();}
+function deleteEvent(idx){if(confirm('حذف معاد: '+events[idx].title+' ؟')){events.splice(idx,1);save();renderCal(); if(selectedDay) openDay(selectedDay); renderHome();}}
+function addEvent(ds){openEventForm(-1,ds)}
+window.openProfile=openProfile; window.saveProfile=saveProfile; window.addTraining=addTraining; window.delTraining=delTraining; window.uploadPhoto=uploadPhoto; window.editConf=editConf; window.delConf=delConf; window.openEventForm=openEventForm; window.saveEvent=saveEvent; window.deleteEvent=deleteEvent; window.openDay=openDay; window.deleteEventFromDay=deleteEventFromDay; window.saveSec=saveSec; window.saveForm=saveForm;
+window.addEventListener('load',()=>{let m=document.getElementById('modal'); if(m){m.classList.add('hidden'); m.style.display='none';}});
+</script></body></html>
