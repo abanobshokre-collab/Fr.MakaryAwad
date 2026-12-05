@@ -322,7 +322,7 @@ function save(){
 }
 
 function normDigits(str){
-  return (str||'').replace(/[‎‏‪-‮ ]/g,'').trim()
+  return (str||'').replace(/[\u200e\u200f\u202a-\u202e\u00a0]/g,'').trim()
     .replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))
     .replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵٦۷۸۹'.indexOf(d));
 }
@@ -358,8 +358,8 @@ function saveLoginPass(){
 function doLogin(){
   try{
     let rawU=document.getElementById('u').value||'', rawP=document.getElementById('p').value||'';
-    let u=rawU.replace(/[‎‏‪-‮ ]/g,'').trim();
-    let p=rawP.replace(/[‎‏‪-‮ ]/g,'').trim();
+    let u=rawU.replace(/[\u200e\u200f\u202a-\u202e\u00a0]/g,'').trim();
+    let p=rawP.replace(/[\u200e\u200f\u202a-\u202e\u00a0]/g,'').trim();
     document.getElementById('dbg').innerText='جربت تدخل بـ: ['+u+'] - طول الباسورد: '+p.length+' حرف';
     if(!u||!p){document.getElementById('err').innerText='اكتب اسم المستخدم وكلمة المرور الأول';return;}
     let normP=normDigits(p);
@@ -429,11 +429,11 @@ function getCols(){
     : [['status','الحالة'],['name','اسم المعترف'],['phone','رقم الموبايل'],['dob','تاريخ الميلاد'],['job','الوظيفة'],['addr','العنوان'],['marital','الحالة الاجتماعية'],['qual','المؤهل'],['needs','الاحتياجات'],['notes','ملحوظات'],['last','تاريخ آخر اعتراف']];
 }
 function filterInputFor(key){
-  if(key==='status') return '<select class="flt-input" onchange="setFilter('status',this.value)"><option value="">الكل</option><option value="ok" '+(filters.status==='ok'?'selected':'')+'>منتظم 🟢</option><option value="late" '+(filters.status==='late'?'selected':'')+'>متأخر 🔴</option></select>';
-  if(key==='marital') return '<select class="flt-input" onchange="setFilter('marital',this.value)"><option value="">الكل</option>'+['أعزب','متزوج','أرمل','مطلق'].map(o=>'<option '+(filters.marital===o?'selected':'')+'>'+o+'</option>').join('')+'</select>';
-  if(key==='needs') return '<select class="flt-input" onchange="setFilter('needs',this.value)"><option value="">الكل</option>'+['مادية','روحية','نفسية','طبية','غيرها'].map(o=>'<option '+(filters.needs===o?'selected':'')+'>'+o+'</option>').join('')+'</select>';
-  if(key==='dob'||key==='last') return '<input type="date" class="flt-input" value="'+(filters[key]||'')+'" onchange="setFilter(''+key+'',this.value)">';
-  return '<input class="flt-input" placeholder="فلتر..." value="'+(filters[key]||'')+'" oninput="setFilter(''+key+'',this.value)">';
+  if(key==='status') return '<select class="flt-input" onchange="setFilter(\'status\',this.value)"><option value="">الكل</option><option value="ok" '+(filters.status==='ok'?'selected':'')+'>منتظم 🟢</option><option value="late" '+(filters.status==='late'?'selected':'')+'>متأخر 🔴</option></select>';
+  if(key==='marital') return '<select class="flt-input" onchange="setFilter(\'marital\',this.value)"><option value="">الكل</option>'+['أعزب','متزوج','أرمل','مطلق'].map(o=>'<option '+(filters.marital===o?'selected':'')+'>'+o+'</option>').join('')+'</select>';
+  if(key==='needs') return '<select class="flt-input" onchange="setFilter(\'needs\',this.value)"><option value="">الكل</option>'+['مادية','روحية','نفسية','طبية','غيرها'].map(o=>'<option '+(filters.needs===o?'selected':'')+'>'+o+'</option>').join('')+'</select>';
+  if(key==='dob'||key==='last') return '<input type="date" class="flt-input" value="'+(filters[key]||'')+'" onchange="setFilter(\''+key+'\',this.value)">';
+  return '<input class="flt-input" placeholder="فلتر..." value="'+(filters[key]||'')+'" oninput="setFilter(\''+key+'\',this.value)">';
 }
 function updateCounters(){
   let el=document.getElementById('confSummary'); if(!el) return;
@@ -456,7 +456,7 @@ function render(){
   let cols=getCols();
   updateCounters();
   let q=(document.getElementById('confSearch')?document.getElementById('confSearch').value||'':'').trim();
-  document.getElementById('thead').innerHTML=cols.map(c=>'<th onclick="setSort(''+c[0]+'')">'+c[1]+' '+(sortKey===c[0]?(sortDir===1?'▲':'▼'):'⇅')+'</th>').join('')+(role==='admin'?'<th>تحكم</th>':'');
+  document.getElementById('thead').innerHTML=cols.map(c=>'<th onclick="setSort(\''+c[0]+'\')">'+c[1]+' '+(sortKey===c[0]?(sortDir===1?'▲':'▼'):'⇅')+'</th>').join('')+(role==='admin'?'<th>تحكم</th>':'');
   document.getElementById('frow').innerHTML=cols.map(c=>'<th style="background:#3a2a12;padding:4px">'+filterInputFor(c[0])+'</th>').join('')+(role==='admin'?'<th style="background:#3a2a12"></th>':'');
   let rows=[...conf];
   if(q) rows=rows.filter(c=>(c.name||'').includes(q)||(c.phone||'').includes(q));
@@ -577,19 +577,19 @@ function isBroDue(b){
   let d=daysAgo(b.lastSupport);
   if(b.supportCycle==='اسبوعي') return d>=7;
   if(b.supportCycle==='شهري') return d>=30;
-  return false; // مناسبات أو أخرى حسب الحاجة
+  return false;
 }
 function setBroSort(k){ if(broSortKey===k) broSortDir*=-1; else {broSortKey=k; broSortDir=1;} renderBro(); }
 function setBroFilter(k,val){ broFilters[k]=val; renderBro(); }
 function clearBroFilters(){ broFilters={}; document.querySelectorAll('#bro .flt-input').forEach(i=>i.value=''); renderBro(); }
 
 function broFilterInputFor(key){
-  if(key==='dueStatus') return '<select class="flt-input" onchange="setBroFilter('dueStatus',this.value)"><option value="">الكل</option><option value="due" '+(broFilters.dueStatus==='due'?'selected':'')+'>مستحق ⏰</option><option value="ok" '+(broFilters.dueStatus==='ok'?'selected':'')+'>تم الصرف 🟢</option></select>';
-  if(key==='familySize') return '<select class="flt-input" onchange="setBroFilter('familySize',this.value)"><option value="">الكل</option>'+Array.from({length:10},(_,i)=>i+1).map(n=>'<option value="'+n+'" '+(String(broFilters.familySize)===String(n)?'selected':'')+'>'+n+'</option>').join('')+'</select>';
-  if(key==='lastSupport') return '<input type="date" class="flt-input" value="'+(broFilters.lastSupport||'')+'" onchange="setBroFilter('lastSupport',this.value)">';
-  if(key==='supportTypeDisplay') return '<select class="flt-input" onchange="setBroFilter('supportTypeDisplay',this.value)"><option value="">الكل</option><option value="مالي" '+(broFilters.supportTypeDisplay==='مالي'?'selected':'')+'>مالي</option><option value="عيني" '+(broFilters.supportTypeDisplay==='عيني'?'selected':'')+'>عيني</option><option value="ادويه" '+(broFilters.supportTypeDisplay==='ادويه'?'selected':'')+'>أدوية</option><option value="اخري" '+(broFilters.supportTypeDisplay==='اخري'?'selected':'')+'>أخرى</option></select>';
-  if(key==='supportCycleDisplay') return '<select class="flt-input" onchange="setBroFilter('supportCycleDisplay',this.value)"><option value="">الكل</option><option value="اسبوعي" '+(broFilters.supportCycleDisplay==='اسبوعي'?'selected':'')+'>أسبوعي</option><option value="شهري" '+(broFilters.supportCycleDisplay==='شهري'?'selected':'')+'>شهري</option><option value="مناسبات" '+(broFilters.supportCycleDisplay==='مناسبات'?'selected':'')+'>مناسبات</option><option value="اخري" '+(broFilters.supportCycleDisplay==='اخري'?'selected':'')+'>أخرى</option></select>';
-  return '<input class="flt-input" placeholder="فلتر..." value="'+(broFilters[key]||'')+'" oninput="setBroFilter(''+key+'',this.value)">';
+  if(key==='dueStatus') return '<select class="flt-input" onchange="setBroFilter(\'dueStatus\',this.value)"><option value="">الكل</option><option value="due" '+(broFilters.dueStatus==='due'?'selected':'')+'>مستحق ⏰</option><option value="ok" '+(broFilters.dueStatus==='ok'?'selected':'')+'>تم الصرف 🟢</option></select>';
+  if(key==='familySize') return '<select class="flt-input" onchange="setBroFilter(\'familySize\',this.value)"><option value="">الكل</option>'+Array.from({length:10},(_,i)=>i+1).map(n=>'<option value="'+n+'" '+(String(broFilters.familySize)===String(n)?'selected':'')+'>'+n+'</option>').join('')+'</select>';
+  if(key==='lastSupport') return '<input type="date" class="flt-input" value="'+(broFilters.lastSupport||'')+'" onchange="setBroFilter(\''+key+'\',this.value)">';
+  if(key==='supportTypeDisplay') return '<select class="flt-input" onchange="setBroFilter(\'supportTypeDisplay\',this.value)"><option value="">الكل</option><option value="مالي" '+(broFilters.supportTypeDisplay==='مالي'?'selected':'')+'>مالي</option><option value="عيني" '+(broFilters.supportTypeDisplay==='عيني'?'selected':'')+'>عيني</option><option value="ادويه" '+(broFilters.supportTypeDisplay==='ادويه'?'selected':'')+'>أدوية</option><option value="اخري" '+(broFilters.supportTypeDisplay==='اخري'?'selected':'')+'>أخرى</option></select>';
+  if(key==='supportCycleDisplay') return '<select class="flt-input" onchange="setBroFilter(\'supportCycleDisplay\',this.value)"><option value="">الكل</option><option value="اسبوعي" '+(broFilters.supportCycleDisplay==='اسبوعي'?'selected':'')+'>أسبوعي</option><option value="شهري" '+(broFilters.supportCycleDisplay==='شهري'?'selected':'')+'>شهري</option><option value="مناسبات" '+(broFilters.supportCycleDisplay==='مناسبات'?'selected':'')+'>مناسبات</option><option value="اخري" '+(broFilters.supportCycleDisplay==='اخري'?'selected':'')+'>أخرى</option></select>';
+  return '<input class="flt-input" placeholder="فلتر..." value="'+(broFilters[key]||'')+'" oninput="setBroFilter(\''+key+'\',this.value)">';
 }
 
 function updateBroCounters(){
@@ -608,7 +608,7 @@ function updateBroCounters(){
 function renderBro(){
   updateBroCounters();
   let q=(document.getElementById('broSearch')?document.getElementById('broSearch').value||'':'').trim().toLowerCase();
-  document.getElementById('broThead').innerHTML=BRO_COLS.map(c=>'<th onclick="setBroSort(''+c[0]+'')">'+c[1]+' '+(broSortKey===c[0]?(broSortDir===1?'▲':'▼'):'⇅')+'</th>').join('')+'<th>تحكم</th>';
+  document.getElementById('broThead').innerHTML=BRO_COLS.map(c=>'<th onclick="setBroSort(\''+c[0]+'\')">'+c[1]+' '+(broSortKey===c[0]?(broSortDir===1?'▲':'▼'):'⇅')+'</th>').join('')+'<th>تحكم</th>';
   document.getElementById('broFrow').innerHTML=BRO_COLS.map(c=>'<th style="background:#3a2a12;padding:4px">'+broFilterInputFor(c[0])+'</th>').join('')+'<th style="background:#3a2a12"></th>';
 
   let rows=[...brothers];
@@ -810,7 +810,7 @@ function renderCal(){
     let evs=events.filter(e=>e.date===ds);
     let isToday=ds===new Date().toISOString().slice(0,10);
     let isSel=ds===selectedDay;
-    html+='<div class="'+(isToday?'today':'')+(isSel?' sel-day':'')+'" onclick="openDay(''+ds+'')"><b>'+d+'</b>'+(isToday?' <span>اليوم</span>':'')+evs.map(e=>{let gi=events.indexOf(e); return '<span class="ev" style="background:'+col(e.type)+'" onclick="event.stopPropagation();openEventForm('+gi+')">'+(e.time||'')+' '+esc(e.title)+'</span>'}).join('')+'</div>';
+    html+='<div class="'+(isToday?'today':'')+(isSel?' sel-day':'')+'" onclick="openDay(\''+ds+'\')"><b>'+d+'</b>'+(isToday?' <span>اليوم</span>':'')+evs.map(e=>{let gi=events.indexOf(e); return '<span class="ev" style="background:'+col(e.type)+'" onclick="event.stopPropagation();openEventForm('+gi+')">'+(e.time||'')+' '+esc(e.title)+'</span>'}).join('')+'</div>';
   }
   document.getElementById('calGrid').innerHTML=html;
   renderCalList();
@@ -835,7 +835,7 @@ function openDay(ds){
   if(!body) return;
   body.innerHTML='<h4 style="margin:0 0 8px;color:#8a6d1a">📅 مواعيد '+ds+'</h4>'
     +(evs.map(e=>{let gi=events.indexOf(e); return '<div class="day-ev"><b>'+(e.time||'')+' - '+esc(e.title)+'</b><br><small>'+esc(e.type)+(e.loc?' - '+esc(e.loc):'')+'</small><br><small>'+esc(e.notes)+'</small><div style="margin-top:6px"><button class="sm" onclick="openEventForm('+gi+')">✏️ تعديل</button> <button class="sm danger" onclick="deleteEventFromDay('+gi+')">🗑️ حذف</button></div></div>'}).join('')||'<p style="color:#666">مفيش مواعيد في اليوم ده.</p>')
-    +'<button onclick="openEventForm(-1,''+ds+'')" style="width:100%">+ إضافة معاد في اليوم ده</button>';
+    +'<button onclick="openEventForm(-1,\''+ds+'\')" style="width:100%">+ إضافة معاد في اليوم ده</button>';
   renderCal();
 }
 function deleteEventFromDay(gi){ deleteEvent(Number(gi)); if(selectedDay) openDay(selectedDay); }
