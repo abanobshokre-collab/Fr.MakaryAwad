@@ -335,6 +335,19 @@ const firebaseConfig = {
   measurementId: "G-VQPS0LX6BK"
 };
 
+function sanitizeForFirebase(val){
+  if(val === undefined || val === null) return "";
+  if(Array.isArray(val)) return val.map(item => sanitizeForFirebase(item));
+  if(typeof val === "object"){
+    const out = {};
+    for(const k of Object.keys(val)){
+      out[k] = sanitizeForFirebase(val[k]);
+    }
+    return out;
+  }
+  return val;
+}
+
 let db = null;
 let portalRef = null;
 let isCloudReady = false;
@@ -367,13 +380,13 @@ function safeParse(key,fallback){
     let v=localStorage.getItem(key);
     if(!v) return fallback;
     let p=JSON.parse(v);
-    return Array.isArray(p)?p:fallback;
+    return Array.isArray(p)?sanitizeForFirebase(p):fallback;
   }catch(e){return fallback;}
 }
 
 const DEFAULT_CONF = [
-  {"name":"مثال: مينا سامي","phone":"01000000001","dob":"1995-03-10","job":"محاسب","addr":"القاهرة","marital":"متزوج","qual":"جامعي","needs":"روحية","notes":"متابع","last":"2026-11-20"},
-  {"name":"مثال: كيرلس عادل","phone":"01000000002","dob":"2000-12-06","job":"طالب","addr":"الجيزة","marital":"أعزب","qual":"ثانوي","needs":"مادية","notes":"","last":"2026-10-01"}
+  {"name":"مثال: مينا سامي","phone":"01000000001","dob":"1995-03-10","job":"محاسب","addr":"القاهرة","marital":"متزوج","qual":"جامعي","needs":"روحية","notes":"متابع","last":"2026-11-20","photo":"","trainings":[]},
+  {"name":"مثال: كيرلس عادل","phone":"01000000002","dob":"2000-12-06","job":"طالب","addr":"الجيزة","marital":"أعزب","qual":"ثانوي","needs":"مادية","notes":"","last":"2026-10-01","photo":"","trainings":[]}
 ];
 
 const DEFAULT_BRO = [
@@ -391,8 +404,8 @@ let curY=nowD.getFullYear(), curM=nowD.getMonth();
 
 function normalizeArray(val){
   if(!val) return [];
-  if(Array.isArray(val)) return val.filter(Boolean);
-  if(typeof val === 'object') return Object.values(val).filter(Boolean);
+  if(Array.isArray(val)) return sanitizeForFirebase(val.filter(Boolean));
+  if(typeof val === 'object') return sanitizeForFirebase(Object.values(val).filter(Boolean));
   return [];
 }
 
@@ -409,28 +422,33 @@ function refreshActiveViews(){
 
 function saveLocalOnly(){
   try{
-    localStorage.setItem('conf',JSON.stringify(conf));
-    localStorage.setItem('brothers',JSON.stringify(brothers));
-    localStorage.setItem('newlyweds',JSON.stringify(newlyweds));
-    localStorage.setItem('ev',JSON.stringify(events));
+    localStorage.setItem('conf',JSON.stringify(sanitizeForFirebase(conf)));
+    localStorage.setItem('brothers',JSON.stringify(sanitizeForFirebase(brothers)));
+    localStorage.setItem('newlyweds',JSON.stringify(sanitizeForFirebase(newlyweds)));
+    localStorage.setItem('ev',JSON.stringify(sanitizeForFirebase(events)));
   }catch(e){}
 }
 
 function save(){
+  conf = sanitizeForFirebase(conf);
+  brothers = sanitizeForFirebase(brothers);
+  newlyweds = sanitizeForFirebase(newlyweds);
+  events = sanitizeForFirebase(events);
   saveLocalOnly();
   if(portalRef){
     setSyncStatus('☁️ جاري الحفظ على السحابة...', '#fde047');
-    portalRef.set({
+    const payload = sanitizeForFirebase({
       conf: conf,
       brothers: brothers,
       newlyweds: newlyweds,
       events: events,
       passwords: {
-        Makary: users.Makary,
-        '200': users['200']
+        Makary: String(users.Makary || '123'),
+        '200': String(users['200'] || '200')
       },
       updatedAt: Date.now()
-    }).then(()=>{
+    });
+    portalRef.set(payload).then(()=>{
       setSyncStatus('🟢 متصل ومتزامن (Firebase)', '#4ade80');
     }).catch((err)=>{
       console.error('Firebase save error:', err);
@@ -444,7 +462,6 @@ if(portalRef){
   portalRef.on('value', (snapshot)=>{
     const data = snapshot.val();
     if(!data){
-      // First time initialization in Firebase: push current local data to cloud
       isCloudReady = true;
       save();
       return;
@@ -646,7 +663,7 @@ function render(){
 
 function addConf(){ openForm(-1); }
 function openForm(idx){
-  let c=idx>=0?conf[idx]:{name:'',phone:'',dob:'',job:'',addr:'',marital:'متزوج',qual:'',needs:'روحية',notes:'',last:new Date().toISOString().slice(0,10)};
+  let c=idx>=0?conf[idx]:{name:'',phone:'',dob:'',job:'',addr:'',marital:'متزوج',qual:'',needs:'روحية',notes:'',last:new Date().toISOString().slice(0,10),photo:'',trainings:[]};
   openModal('<h3>'+(idx>=0?'✏️ تعديل معترف':'➕ إضافة معترف')+'</h3>'
     +'<div class="form-grid2">'
     +'<div><label>اسم المعترف</label><input id="f_name" value="'+esc(c.name)+'"></div>'
@@ -665,9 +682,9 @@ function openForm(idx){
   document.getElementById('f_needs').value=c.needs||'روحية';
 }
 function saveSec(){
-  let n=(document.getElementById('s_name').value||'').trim(), ph=(document.getElementById('s_phone').value||'').trim(), dob=document.getElementById('s_dob').value, last=document.getElementById('s_last').value||new Date().toISOString().slice(0,10);
+  let n=(document.getElementById('s_name').value||'').trim(), ph=(document.getElementById('s_phone').value||'').trim(), dob=document.getElementById('s_dob').value||'', last=document.getElementById('s_last').value||new Date().toISOString().slice(0,10);
   if(!n){document.getElementById('secMsg').style.color='#dc2626';document.getElementById('secMsg').innerText='اكتب اسم المعترف الأول';return;}
-  conf.push({name:n,phone:ph,dob:dob,last:last,job:'',addr:'',marital:'',qual:'',needs:'',notes:''});
+  conf.push({name:n,phone:ph,dob:dob,last:last,job:'',addr:'',marital:'',qual:'',needs:'',notes:'',photo:'',trainings:[]});
   save(); render();
   document.getElementById('s_name').value=''; document.getElementById('s_phone').value=''; document.getElementById('s_dob').value=''; document.getElementById('s_last').value=new Date().toISOString().slice(0,10);
   let m=document.getElementById('secMsg'); m.style.color='#16a34a'; m.innerText='✅ تم حفظ '+n+' بنجاح - سجل اللي بعده';
@@ -696,11 +713,11 @@ function openProfile(idx){
   document.getElementById('p_marital').value=c.marital||'متزوج';
   document.getElementById('p_needs').value=c.needs||'روحية';
 }
-function saveProfile(idx){let c=conf[idx]; c.phone=v('p_phone'); c.dob=v('p_dob'); c.job=v('p_job'); c.addr=v('p_addr'); c.marital=v('p_marital'); c.qual=v('p_qual'); c.needs=v('p_needs'); c.last=v('p_last'); c.notes=v('p_notes'); save(); closeModal(); render(); alert('تم حفظ بروفايل '+c.name);}
-function addTraining(idx){let c=conf[idx]; if(!c.trainings) c.trainings=[]; let d=v('tr_date'), ty=v('tr_type'), no=v('tr_notes'), ev=v('tr_eval'); if(!d){alert('اختر تاريخ التدريب');return;} c.trainings.unshift({date:d,type:ty,notes:no,eval:ev}); save(); closeModal(); openProfile(idx); render();}
+function saveProfile(idx){let c=conf[idx]; c.phone=v('p_phone'); c.dob=v('p_dob'); c.job=v('p_job'); c.addr=v('p_addr'); c.marital=v('p_marital'); c.qual=v('p_qual'); c.needs=v('p_needs'); c.last=v('p_last'); c.notes=v('p_notes'); c.photo=c.photo||''; c.trainings=c.trainings||[]; save(); closeModal(); render(); alert('تم حفظ بروفايل '+c.name);}
+function addTraining(idx){let c=conf[idx]; if(!c.trainings) c.trainings=[]; let d=v('tr_date'), ty=v('tr_type'), no=v('tr_notes'), ev=v('tr_eval'); if(!d){alert('اختر تاريخ التدريب');return;} c.trainings.unshift({date:d,type:ty,notes:no||'',eval:ev||''}); save(); closeModal(); openProfile(idx); render();}
 function delTraining(idx,ti){if(confirm('حذف التدريب ده؟')){conf[idx].trainings.splice(ti,1); save(); closeModal(); openProfile(idx); render();}}
-function uploadPhoto(idx,input){let f=input.files[0]; if(!f) return; let r=new FileReader(); r.onload=()=>{conf[idx].photo=r.result; save(); closeModal(); openProfile(idx); render();}; r.readAsDataURL(f);}
-function saveForm(idx){let o={name:v('f_name'),phone:v('f_phone'),dob:v('f_dob'),job:v('f_job'),addr:v('f_addr'),marital:v('f_marital'),qual:v('f_qual'),needs:v('f_needs'),notes:v('f_notes'),last:v('f_last')}; if(!o.name.trim())return alert('اكتب اسم المعترف'); if(idx>=0){o.photo=conf[idx].photo; o.trainings=conf[idx].trainings; conf[idx]=o;} else conf.push(o); save(); closeModal(); render();}
+function uploadPhoto(idx,input){let f=input.files[0]; if(!f) return; let r=new FileReader(); r.onload=()=>{conf[idx].photo=r.result||''; save(); closeModal(); openProfile(idx); render();}; r.readAsDataURL(f);}
+function saveForm(idx){let o={name:v('f_name'),phone:v('f_phone'),dob:v('f_dob'),job:v('f_job'),addr:v('f_addr'),marital:v('f_marital'),qual:v('f_qual'),needs:v('f_needs'),notes:v('f_notes'),last:v('f_last')}; if(!o.name.trim())return alert('اكتب اسم المعترف'); if(idx>=0){o.photo=conf[idx].photo||''; o.trainings=conf[idx].trainings||[]; conf[idx]=o;} else {o.photo=''; o.trainings=[]; conf.push(o);} save(); closeModal(); render();}
 function editConf(i){openForm(i)}
 function delConf(i){if(confirm('حذف '+conf[i].name+' ؟')){conf.splice(i,1);save();render();}}
 
@@ -907,10 +924,10 @@ function saveBroForm(idx){
     addr:v('b_addr').trim(),
     familySize:Number(v('b_familySize'))||1,
     job:v('b_job').trim(),
-    lastSupport:v('b_lastSupport'),
-    supportType:st,
+    lastSupport:v('b_lastSupport')||'',
+    supportType:st||'',
     supportTypeOther:stOther,
-    supportCycle:sc,
+    supportCycle:sc||'',
     supportCycleOther:scOther,
     notes:v('b_notes').trim()
   };
@@ -1153,7 +1170,7 @@ function saveWedForm(idx){
   for(let i=0;i<count;i++){
     children.push({
       name:v('wc_name_'+i).trim(),
-      dob:v('wc_dob_'+i),
+      dob:v('wc_dob_'+i)||'',
       schoolYear:v('wc_school_'+i).trim()
     });
   }
@@ -1161,11 +1178,11 @@ function saveWedForm(idx){
   let o={
     husbandName:v('w_husbandName').trim(),
     husbandMobile:v('w_husbandMobile').trim(),
-    husbandDob:v('w_husbandDob'),
+    husbandDob:v('w_husbandDob')||'',
     husbandJob:v('w_husbandJob').trim(),
     wifeName:v('w_wifeName').trim(),
     wifeMobile:v('w_wifeMobile').trim(),
-    wifeDob:v('w_wifeDob'),
+    wifeDob:v('w_wifeDob')||'',
     wifeJob:v('w_wifeJob').trim(),
     childrenCount:count,
     children:children,
@@ -1174,7 +1191,7 @@ function saveWedForm(idx){
     schoolYear:children.map(k=>k.schoolYear).filter(Boolean).join(' - '),
     address:v('w_address').trim(),
     confFather:v('w_confFather').trim(),
-    lastVisit:v('w_lastVisit'),
+    lastVisit:v('w_lastVisit')||'',
     notes:v('w_notes').trim()
   };
 
@@ -1331,7 +1348,7 @@ function openEventForm(idx,presetDate){
   document.getElementById('e_type').value=e.type;
 }
 function saveEvent(idx){
-  let o={title:v('e_title'),type:v('e_type'),date:v('e_date'),time:v('e_time'),endTime:v('e_end'),loc:v('e_loc'),notes:v('e_notes')};
+  let o={title:v('e_title').trim(),type:v('e_type'),date:v('e_date')||'',time:v('e_time')||'',endTime:v('e_end')||'',loc:v('e_loc').trim(),notes:v('e_notes').trim()};
   if(!o.title)return alert('اكتب عنوان المعاد الأول');
   if(idx>=0)events[idx]=o; else events.push(o);
   save(); closeModal(); renderCal(); if(selectedDay) openDay(selectedDay); renderHome();
