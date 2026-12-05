@@ -1,1082 +1,1234 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>بوابة الكاهن - Priest Portal</title>
-  <style>
-    :root {
-      --bg: #f4f6f9;
-      --surface: #ffffff;
-      --surface-alt: #f8fafc;
-      --primary: #1e3a5f;
-      --primary-hover: #152a45;
-      --accent: #b45309;
-      --accent-bg: #fef3c7;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --danger: #b91c1c;
-      --danger-bg: #fee2e2;
-      --success: #15803d;
-      --success-bg: #dcfce7;
-      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
-      --radius: 12px;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5">
+<title>Fr.Makary Awad - Priest Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Cairo,sans-serif;color:#fff;min-height:100vh;background:#1a120a url('background.jpg') center/cover fixed;overflow-x:hidden}
+.overlay{position:fixed;inset:0;background:rgba(20,12,5,.74);z-index:-1}
 
-    * {
-      box-sizing: border-box;
-    }
+/* Header */
+header{position:sticky;top:0;background:rgba(15,10,5,.92);backdrop-filter:blur(10px);padding:10px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #d4af37;z-index:20;gap:10px;flex-wrap:wrap}
+.logo{font-family:'Cinzel Decorative',serif;color:#f5d67b;font-size:24px;text-shadow:0 2px 10px #000}
+#topBtns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 
-    body {
-      margin: 0;
-      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-    }
+/* Buttons & Inputs */
+button{background:#d4af37;color:#1a120a;border:none;padding:10px 16px;border-radius:10px;font-weight:900;cursor:pointer;font-family:inherit;font-size:14px;transition:transform .12s,opacity .15s;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+button:active{transform:scale(.97)}
+button.ghost{background:transparent;color:#f5d67b;border:1px solid #d4af37}
+button.sm{padding:6px 11px;font-size:12px;border-radius:8px}
+button.danger{background:transparent;color:#dc2626;border:1px solid #dc2626}
 
-    button, input, select, textarea {
-      font-family: inherit;
-    }
+.card{background:rgba(255,248,225,.97);color:#222;border-radius:18px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid #ccc;border-radius:10px;margin:5px 0 8px;font-family:inherit;font-size:15px;background:#fff;color:#222}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#d4af37;box-shadow:0 0 0 3px rgba(212,175,55,.25)}
+label{font-weight:700;color:#333;font-size:13px;display:block;margin-top:4px}
 
-    .hidden {
-      display: none !important;
-    }
+.center{max-width:1400px;margin:0 auto;padding:18px}
+#app,#conf,#bro,#wed{max-width:100%}
 
-    /* Login Screen */
-    .login-wrapper {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: linear-gradient(135deg, #1e3a5f 0%, #0f172a 100%);
-    }
+/* Home Grid */
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.home-card{background:rgba(255,248,225,.97);color:#222;border-radius:20px;padding:22px 16px;text-align:center;cursor:pointer;border:3px solid #d4af37;min-height:185px;display:flex;flex-direction:column;justify-content:center;align-items:center;transition:transform .18s,box-shadow .18s}
+.home-card:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(212,175,55,.3)}
+.home-card .ic{font-size:46px}
+.home-card h2{margin:10px 0 4px;font-size:19px}
+.home-card p{margin:0;color:#555;font-size:13px}
+.home-schedule{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
 
-    .login-card {
-      width: 100%;
-      max-width: 420px;
-      background: var(--surface);
-      border-radius: 16px;
-      padding: 28px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
-    }
+/* Summary Cards */
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.sum>div{background:#fff;color:#222;border-radius:14px;padding:12px 8px;text-align:center;border:1px solid #e5d9a0;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.sum b{font-size:22px;display:block;color:#2b1d0e}
+.sum span{font-size:12px;color:#666;font-weight:700}
 
-    .login-header {
-      text-align: center;
-      margin-bottom: 22px;
-    }
+/* Tables & Filters */
+.sec-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:6px}
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;width:100%;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);background:#fff}
+table{width:100%;min-width:1100px;border-collapse:collapse;background:#fff;color:#222;font-size:13px}
+th,td{padding:10px 9px;border-bottom:1px solid #eee;text-align:right;white-space:nowrap;vertical-align:middle}
+th{background:#2b1d0e;color:#f5d67b;cursor:pointer;user-select:none}
+thead th{position:sticky;top:0;z-index:2}
+tbody tr:nth-child(even){background:#fffaf0}
+tbody tr:hover{background:#fff3c4}
+.flt-input{width:100%;min-width:85px;padding:6px 8px;font-size:12px;margin:0;border-radius:7px}
+#confSearch,#broSearch,#wedSearch{margin:10px 0}
 
-    .login-header h1 {
-      margin: 0 0 6px;
-      font-size: 1.5rem;
-      color: var(--primary);
-    }
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block;vertical-align:middle}
+.green{background:#22c55e;box-shadow:0 0 8px #22c55e}
+.red{background:#ef4444;box-shadow:0 0 8px #ef4444}
+.amber{background:#f59e0b;box-shadow:0 0 8px #f59e0b}
 
-    .login-header p {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#fff3c4;color:#6b4f0f;border:1px solid #e5d9a0}
+.panels-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.hidden{display:none !important}
 
-    .form-group {
-      margin-bottom: 14px;
-    }
+/* Secretary Narrow View */
+#conf.sec-narrow #secBox{max-width:620px;margin:0 auto 14px}
+#conf.sec-narrow #secBox .card{padding:14px 16px}
+#conf.sec-narrow table{min-width:680px}
 
-    .form-group label {
-      display: block;
-      font-size: 0.86rem;
-      font-weight: 600;
-      margin-bottom: 5px;
-      color: var(--text);
-    }
+/* Calendar */
+#calWrap{display:flex;gap:14px;align-items:flex-start}
+#calWrap .cal-card{flex:1;min-width:0}
+#calDayPanel{width:310px;flex-shrink:0;position:sticky;top:72px}
+#calDayPanel .day-ev{background:#fff;border-radius:10px;padding:10px;margin:8px 0;border-right:4px solid #d4af37}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:840px;margin:0 auto}
+.cal div{background:#fff;color:#222;border-radius:8px;min-height:60px;padding:4px;font-size:11px;line-height:1.3;cursor:pointer;overflow:hidden}
+.cal .today{outline:3px solid #d4af37;background:#fff7d6}
+.cal div.sel-day{outline:3px solid #d4af37;box-shadow:0 0 0 2px #8a6d1a}
+.ev{border-radius:5px;padding:2px 4px;margin:2px 0;color:#fff;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 
-    .form-control {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.95rem;
-      background: #fff;
-      color: var(--text);
-    }
+/* Modal & Form Grid */
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.68);align-items:center;justify-content:center;z-index:50;padding:12px;display:flex}
+.modal-card{width:100%;max-width:660px;max-height:90vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.form-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.login-reset-box{margin-top:14px;padding-top:12px;border-top:1px dashed #d6c58a;text-align:right}
+.other-box{background:#fff7d6;border:1px dashed #d4af37;border-radius:10px;padding:8px 10px;margin-top:4px}
+.sec-subhead{font-weight:900;color:#8a6d1a;margin:12px 0 6px;padding-bottom:3px;border-bottom:1px solid #e5d9a0;font-size:14px}
+.child-card{background:#fff7d6;border:1px solid #e5d9a0;border-right:4px solid #d4af37;border-radius:10px;padding:8px 10px;margin:6px 0}
+.profile-box{background:#fff;border:1px solid #e5d9a0;border-radius:12px;padding:12px;margin:8px 0}
+.profile-row{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dashed #eee;font-size:13px}
+.profile-row:last-child{border-bottom:none}
 
-    .form-control:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.12);
-    }
+/* Responsive: Tablet & Mobile */
+@media(max-width:1100px){
+  .grid4{grid-template-columns:repeat(2,1fr)}
+}
 
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 9px 16px;
-      border-radius: 8px;
-      border: 1px solid transparent;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.15s ease;
-    }
+@media(max-width:900px){
+  .panels-row{grid-template-columns:1fr}
+  #calWrap{flex-direction:column}
+  #calDayPanel{width:100%;position:static}
+}
 
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-    }
-
-    .btn-primary:hover {
-      background: var(--primary-hover);
-    }
-
-    .btn-secondary {
-      background: var(--surface-alt);
-      color: var(--text);
-      border-color: var(--border);
-    }
-
-    .btn-secondary:hover {
-      background: #eef2f6;
-    }
-
-    .btn-danger {
-      background: var(--danger-bg);
-      color: var(--danger);
-      border-color: #fecaca;
-    }
-
-    .btn-danger:hover {
-      background: #fecaca;
-    }
-
-    .btn-sm {
-      padding: 5px 10px;
-      font-size: 0.8rem;
-    }
-
-    .w-full {
-      width: 100%;
-    }
-
-    .link-btn {
-      background: none;
-      border: none;
-      color: var(--primary);
-      font-weight: 600;
-      font-size: 0.86rem;
-      cursor: pointer;
-      padding: 0;
-      text-decoration: underline;
-    }
-
-    .alert {
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      margin-bottom: 12px;
-    }
-
-    .alert-error {
-      background: var(--danger-bg);
-      color: var(--danger);
-    }
-
-    .alert-success {
-      background: var(--success-bg);
-      color: var(--success);
-    }
-
-    /* App Shell */
-    .topbar {
-      background: var(--primary);
-      color: #fff;
-      padding: 12px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .brand-title {
-      font-size: 1.15rem;
-      font-weight: 700;
-      margin: 0;
-    }
-
-    .user-badge {
-      background: rgba(255, 255, 255, 0.16);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-    }
-
-    .nav-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 14px 20px 0;
-      max-width: 1400px;
-      margin: 0 auto;
-    }
-
-    .tab-btn {
-      padding: 10px 16px;
-      border-radius: 10px 10px 0 0;
-      border: 1px solid var(--border);
-      border-bottom: none;
-      background: #e9eef5;
-      color: var(--text);
-      font-weight: 600;
-      font-size: 0.92rem;
-      cursor: pointer;
-    }
-
-    .tab-btn.active {
-      background: var(--surface);
-      color: var(--primary);
-      box-shadow: 0 -2px 8px rgba(15, 23, 42, 0.04);
-    }
-
-    .container {
-      max-width: 1400px;
-      margin: 0 auto;
-      padding: 0 20px 36px;
-    }
-
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 0 0 var(--radius) var(--radius);
-      padding: 20px;
-      box-shadow: var(--shadow);
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 14px;
-      margin-bottom: 20px;
-    }
-
-    .stat-card {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-    }
-
-    .stat-label {
-      color: var(--muted);
-      font-size: 0.85rem;
-      margin-bottom: 4px;
-    }
-
-    .stat-value {
-      font-size: 1.5rem;
-      font-weight: 700;
-      color: var(--primary);
-    }
-
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .search-box {
-      flex: 1;
-      min-width: 240px;
-      max-width: 420px;
-    }
-
-    .table-wrap {
-      width: 100%;
-      overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 900px;
-      font-size: 0.88rem;
-    }
-
-    th, td {
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-      text-align: right;
-      vertical-align: top;
-      white-space: nowrap;
-    }
-
-    th {
-      background: var(--surface-alt);
-      font-weight: 700;
-      color: var(--primary);
-      position: sticky;
-      top: 0;
-    }
-
-    tr:hover td {
-      background: #f8fafc;
-    }
-
-    .actions-cell {
-      display: flex;
-      gap: 6px;
-    }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 820px;
-      max-height: 90vh;
-      overflow-y: auto;
-      background: var(--surface);
-      border-radius: 14px;
-      padding: 22px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
-    }
-
-    .modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .modal-header h2 {
-      margin: 0;
-      font-size: 1.15rem;
-      color: var(--primary);
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 12px;
-    }
-
-    .modal-footer {
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-      margin-top: 18px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-    }
-
-    .info-box {
-      background: var(--accent-bg);
-      color: #78350f;
-      padding: 12px 14px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      margin-bottom: 14px;
-    }
-
-    @media (max-width: 640px) {
-      .panel {
-        padding: 14px;
-      }
-      .tab-btn {
-        flex: 1 1 auto;
-        text-align: center;
-        padding: 9px 10px;
-        font-size: 0.84rem;
-      }
-    }
-  </style>
+@media(max-width:768px){
+  header{padding:10px 12px;justify-content:center;text-align:center}
+  .logo{font-size:20px;width:100%;text-align:center}
+  #topBtns{width:100%;justify-content:center}
+  #topBtns button{padding:8px 12px;font-size:13px;flex:1;min-width:90px}
+  .center{padding:12px}
+  .card{padding:14px;border-radius:15px}
+  .grid4{grid-template-columns:1fr;gap:12px}
+  .home-card{min-height:auto;padding:18px 16px;flex-direction:row;text-align:right;gap:14px;justify-content:flex-start}
+  .home-card .ic{font-size:38px;flex-shrink:0}
+  .home-card h2{margin:0 0 2px;font-size:18px}
+  .home-schedule{grid-template-columns:1fr;gap:12px}
+  .sum{grid-template-columns:repeat(2,1fr);gap:8px}
+  .sum b{font-size:19px}
+  .form-grid2,.form-grid3{grid-template-columns:1fr;gap:4px}
+  .cal{gap:2px}
+  .cal div{min-height:48px;padding:3px;font-size:10px}
+  .ev{font-size:9px;padding:1px 2px}
+  .cal-nav{flex-wrap:wrap}
+  .cal-nav h3{order:-1;width:100%;margin:4px 0}
+}
+</style>
 </head>
 <body>
+<div class="overlay"></div>
+<header>
+  <div class="logo">Fr.Makary Awad</div>
+  <div id="topBtns" class="hidden">
+    <button class="ghost" id="homeBtn" onclick="showHome()">🏠 الرئيسية</button>
+    <button class="ghost" id="passBtn" onclick="changePass()">🔑 الباسورد</button>
+    <button onclick="logout()">خروج</button>
+  </div>
+</header>
 
-  <!-- Login Screen -->
-  <section id="loginScreen" class="login-wrapper">
-    <div class="login-card">
-      <div class="login-header">
-        <h1>بوابة الكاهن</h1>
-        <p>تسجيل الدخول لإدارة البيانات والمواعيد</p>
+<!-- LOGIN -->
+<div id="login" class="center" style="max-width:430px;padding-top:36px">
+  <div class="card" style="text-align:center">
+    <div style="font-family:'Cinzel Decorative',serif;color:#8a6d1a;font-size:25px">Fr.Makary Awad</div>
+    <p style="color:#666;margin:4px 0 12px">Priest Portal - تسجيل الدخول</p>
+    <div style="text-align:right">
+      <label>اسم المستخدم</label>
+      <input id="u" placeholder="اكتب اسم المستخدم" autocomplete="username" onkeydown="if(event.key==='Enter')doLogin()">
+      <label>كلمة المرور</label>
+      <input id="p" type="password" placeholder="اكتب كلمة المرور" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+      <label style="font-weight:400;font-size:13px;display:inline-flex;align-items:center;gap:6px;cursor:pointer">
+        <input type="checkbox" style="width:auto;margin:0" onclick="document.getElementById('p').type=this.checked?'text':'password'"> إظهار كلمة المرور
+      </label>
+    </div>
+    <div id="err" style="color:#dc2626;font-size:13px;font-weight:700;min-height:20px;margin-top:6px"></div>
+    <button style="width:100%;margin-top:8px" onclick="doLogin()">دخول</button>
+    <button type="button" class="ghost" style="width:100%;margin-top:8px;color:#8a6d1a;border-color:#8a6d1a" onclick="toggleLoginReset()">🔑 تغيير كلمة المرور</button>
+
+    <div id="loginResetBox" class="login-reset-box hidden">
+      <div style="font-weight:900;color:#8a6d1a;margin-bottom:6px">تغيير كلمة المرور</div>
+      <label>الحساب</label>
+      <select id="rp_user">
+        <option value="Makary">Makary (الأدمن)</option>
+        <option value="200">200 (السكرتارية)</option>
+      </select>
+      <label>كلمة المرور الحالية</label>
+      <input id="rp_cur" type="password" placeholder="اكتب كلمة المرور الحالية">
+      <label>كلمة المرور الجديدة</label>
+      <input id="rp_new" type="password" placeholder="اكتب كلمة المرور الجديدة">
+      <label>تأكيد كلمة المرور الجديدة</label>
+      <input id="rp_conf" type="password" placeholder="أعد كتابة كلمة المرور الجديدة">
+      <div id="rp_msg" style="min-height:20px;font-size:13px;font-weight:700"></div>
+      <button type="button" style="width:100%;margin-top:6px" onclick="saveLoginPass()">💾 حفظ كلمة المرور الجديدة</button>
+    </div>
+
+    <div id="dbg" style="font-size:12px;color:#888;margin-top:8px"></div>
+    <p style="font-size:12px;color:#888;margin-top:8px">لو الدخول مش راضي يشتغل خالص، دوس: <a href="#" onclick="localStorage.clear();location.reload();return false;">مسح البيانات المحفوظة وإعادة التشغيل</a></p>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" class="center hidden">
+
+  <!-- HOME -->
+  <div id="home">
+    <h2 style="text-align:center;margin-top:4px">أهلاً بيك يا أبونا مكاري 🙏</h2>
+    <div class="grid4">
+      <div class="home-card" onclick="openTab('conf')">
+        <div class="ic">✝️</div>
+        <div><h2>الاعترافات</h2><p>قايمة المعترفين والمتابعة والتدريب الروحي</p></div>
       </div>
-
-      <div id="loginAlert" class="alert alert-error hidden"></div>
-
-      <form id="loginForm">
-        <div class="form-group">
-          <label for="loginUser">اسم المستخدم</label>
-          <input type="text" id="loginUser" class="form-control" placeholder="مثال: مكاري أو 200" required />
-        </div>
-        <div class="form-group">
-          <label for="loginPass">كلمة المرور</label>
-          <input type="password" id="loginPass" class="form-control" placeholder="أدخل كلمة المرور" required />
-        </div>
-        <button type="submit" class="btn btn-primary w-full">دخول</button>
-      </form>
-
-      <div style="margin-top: 14px; text-align: center;">
-        <button type="button" id="openResetBtn" class="link-btn">إعادة تعيين كلمة المرور</button>
+      <div class="home-card" onclick="openTab('bro')">
+        <div class="ic">❤️</div>
+        <div><h2>متابعة إخوة الرب</h2><p>بيانات الأسر، نوع الدعم، ودورة المتابعة</p></div>
       </div>
-
-      <div id="resetBox" class="hidden" style="margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border);">
-        <div id="resetAlert" class="alert hidden"></div>
-        <div class="form-group">
-          <label for="resetUser">اسم المستخدم المراد تغيير كلمة مروره</label>
-          <input type="text" id="resetUser" class="form-control" placeholder="مكاري أو 200" />
-        </div>
-        <div class="form-group">
-          <label for="newPass">كلمة المرور الجديدة</label>
-          <input type="password" id="newPass" class="form-control" placeholder="كلمة المرور الجديدة" />
-        </div>
-        <button type="button" id="confirmResetBtn" class="btn btn-secondary w-full">حفظ كلمة المرور الجديدة</button>
+      <div class="home-card" onclick="openTab('wed')">
+        <div class="ic">💍</div>
+        <div><h2>حديث الزواج</h2><p>بيانات الأسر حديثة الزواج والأولاد والزيارات</p></div>
+      </div>
+      <div class="home-card" onclick="openTab('cal')">
+        <div class="ic">📅</div>
+        <div><h2>مواعيد وقداسات</h2><p>الكالندر ومواعيدك وقداساتك</p></div>
       </div>
     </div>
-  </section>
-
-  <!-- Main Portal -->
-  <div id="portalApp" class="hidden">
-    <header class="topbar">
-      <div class="brand">
-        <h1 class="brand-title">بوابة الكاهن</h1>
-        <span id="currentUserBadge" class="user-badge"></span>
-      </div>
-      <button type="button" id="logoutBtn" class="btn btn-secondary btn-sm">تسجيل الخروج</button>
-    </header>
-
-    <nav class="nav-tabs" role="tablist">
-      <button type="button" class="tab-btn active" data-tab="home">الرئيسية</button>
-      <button type="button" class="tab-btn" data-tab="confessions">الاعتراف</button>
-      <button type="button" class="tab-btn" data-tab="brothers">أخوة الرب</button>
-      <button type="button" class="tab-btn" data-tab="newlyweds">حديث الزواج</button>
-      <button type="button" class="tab-btn" data-tab="calendar">المواعيد والتقويم</button>
-    </nav>
-
-    <main class="container">
-      <section class="panel">
-
-        <!-- Home Tab -->
-        <div id="tab-home" class="tab-content">
-          <div class="stats-grid">
-            <div class="stat-card">
-              <div class="stat-label">سجلات الاعتراف</div>
-              <div id="statConfessions" class="stat-value">0</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-label">أسر أخوة الرب</div>
-              <div id="statBrothers" class="stat-value">0</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-label">أسر حديث الزواج</div>
-              <div id="statNewlyweds" class="stat-value">0</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-label">المواعيد المسجلة</div>
-              <div id="statEvents" class="stat-value">0</div>
-            </div>
-          </div>
-          <div class="info-box">
-            <strong>ملاحظة الصلاحيات:</strong> صلاحيات الإضافة والتعديل والحذف في تبويب <strong>حديث الزواج</strong> مفعلة حصرياً لحساب <strong>مكاري</strong>، بينما يظل حساب <strong>200</strong> محافظاً على وضعه الحالي.
-          </div>
-        </div>
-
-        <!-- Confessions Tab -->
-        <div id="tab-confessions" class="tab-content hidden">
-          <div class="toolbar">
-            <input type="text" id="searchConfessions" class="form-control search-box" placeholder="بحث في الاعتراف..." />
-            <button type="button" id="addConfessionBtn" class="btn btn-primary">+ إضافة موعد اعتراف</button>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>الاسم</th>
-                  <th>الموبيل</th>
-                  <th>التاريخ</th>
-                  <th>الوقت</th>
-                  <th>ملاحظات</th>
-                  <th>إجراءات</th>
-                </tr>
-              </thead>
-              <tbody id="confessionsBody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Brothers of the Lord Tab -->
-        <div id="tab-brothers" class="tab-content hidden">
-          <div class="toolbar">
-            <input type="text" id="searchBrothers" class="form-control search-box" placeholder="بحث في أخوة الرب..." />
-            <button type="button" id="addBrotherBtn" class="btn btn-primary">+ إضافة أسرة</button>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>اسم العائل</th>
-                  <th>الموبيل</th>
-                  <th>عدد أفراد الأسرة</th>
-                  <th>نوع الدعم</th>
-                  <th>دورية الصرف</th>
-                  <th>ملاحظات</th>
-                  <th>إجراءات</th>
-                </tr>
-              </thead>
-              <tbody id="brothersBody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Newlyweds Tab (16 Columns) -->
-        <div id="tab-newlyweds" class="tab-content hidden">
-          <div class="toolbar">
-            <input type="text" id="searchNewlyweds" class="form-control search-box" placeholder="بحث باسم الزوج أو الزوجة أو الموبيل أو العنوان..." />
-            <div id="newlywedsAdminActions">
-              <button type="button" id="addNewlywedBtn" class="btn btn-primary">+ إضافة سجل حديث الزواج</button>
-            </div>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>اسم الزوج</th>
-                  <th>موبيل</th>
-                  <th>تاريخ الميلاد</th>
-                  <th>الوظيفة</th>
-                  <th>اسم الزوجة</th>
-                  <th>موبيل</th>
-                  <th>تاريخ الميلاد</th>
-                  <th>الوظيفة</th>
-                  <th>عدد الاولاد</th>
-                  <th>الاسم</th>
-                  <th>تاريخ الميلاد</th>
-                  <th>السنه الدراسية</th>
-                  <th>العنوان</th>
-                  <th>اب اعتراف الاسرة</th>
-                  <th>تاريخ اخر زيارة</th>
-                  <th>ملاحظات</th>
-                  <th>إجراءات</th>
-                </tr>
-              </thead>
-              <tbody id="newlywedsBody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Calendar & iCal Tab -->
-        <div id="tab-calendar" class="tab-content hidden">
-          <div class="form-group">
-            <label for="icalUrlInput">رابط iCal السري الخاص بـ Google Calendar</label>
-            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-              <input type="url" id="icalUrlInput" class="form-control" style="flex: 1; min-width: 260px;" placeholder="https://calendar.google.com/calendar/ical/..." />
-              <button type="button" id="saveIcalBtn" class="btn btn-primary">حفظ الرابط</button>
-            </div>
-          </div>
-
-          <div class="toolbar" style="margin-top: 20px;">
-            <h3 style="margin: 0; color: var(--primary);">المواعيد</h3>
-            <button type="button" id="addEventBtn" class="btn btn-primary">+ إضافة موعد</button>
-          </div>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>العنوان</th>
-                  <th>التاريخ</th>
-                  <th>الوقت</th>
-                  <th>التفاصيل</th>
-                  <th>إجراءات</th>
-                </tr>
-              </thead>
-              <tbody id="eventsBody"></tbody>
-            </table>
-          </div>
-        </div>
-
-      </section>
-    </main>
-  </div>
-
-  <!-- Generic / Newlyweds Modal -->
-  <div id="modalBackdrop" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h2 id="modalTitle">إضافة / تعديل</h2>
-        <button type="button" id="closeModalBtn" class="btn btn-secondary btn-sm">✕</button>
-      </div>
-      <form id="dynamicForm">
-        <div id="modalFields" class="grid-2"></div>
-        <div class="modal-footer">
-          <button type="button" id="cancelModalBtn" class="btn btn-secondary">إلغاء</button>
-          <button type="submit" class="btn btn-primary">حفظ</button>
-        </div>
-      </form>
+    <div class="home-schedule">
+      <div class="card"><h3 style="margin-top:0">بكرة عندك إيه؟ - <span id="tomDate"></span></h3><div id="tomList"></div></div>
+      <div class="card"><h3 style="margin-top:0">النهاردة - <span id="todayDate"></span></h3><div id="todayList"></div></div>
     </div>
   </div>
 
-  <script>
-    const STORAGE_KEY = "priest_portal_v1";
+  <!-- CONFESSIONS -->
+  <div id="conf" class="hidden">
+    <div class="sec-head">
+      <h2 style="margin:0">الاعترافات - <span id="confCount" style="color:#f5d67b"></span></h2>
+      <button id="addBtn" onclick="addConf()">+ إضافة معترف</button>
+    </div>
+    <p style="font-size:13px;color:#ffe9a8;margin:6px 0">💡 دوس على اسم أي عمود عشان ترتب، واكتب في الخانة اللي تحت كل عمود عشان تفلتر. <button class="ghost sm" onclick="clearFilters()">مسح الفلاتر</button></p>
 
-    const DEFAULT_STATE = {
-      users: {
-        "مكاري": { password: "123", role: "admin" },
-        "200": { password: "200", role: "secretary" }
-      },
-      currentUser: null,
-      icalUrl: "",
-      confessions: [],
-      brothers: [],
-      newlyweds: [],
-      events: []
-    };
+    <div id="secBox" class="hidden">
+      <div class="card">
+        <h3>➕ تسجيل معترف جديد (سكرتارية)</h3>
+        <p style="color:#666;font-size:13px">سجل البيانات دي بس، ومش هتشوف أي بيانات تانية.</p>
+        <label>اسم المعترف</label><input id="s_name" placeholder="اسم المعترف">
+        <label>رقم الموبايل</label><input id="s_phone" type="tel" placeholder="رقم الموبايل">
+        <label>تاريخ الميلاد</label><input type="date" id="s_dob">
+        <label>تاريخ آخر اعتراف</label><input type="date" id="s_last">
+        <div id="secMsg" style="color:green;font-weight:700;min-height:22px"></div>
+        <button onclick="saveSec()" style="width:100%">💾 حفظ التسجيل</button>
+      </div>
+    </div>
 
-    const NEWLYWEDS_FIELDS = [
-      { key: "husbandName", label: "اسم الزوج", type: "text" },
-      { key: "husbandMobile", label: "موبيل", type: "tel" },
-      { key: "husbandBirthDate", label: "تاريخ الميلاد", type: "date" },
-      { key: "husbandJob", label: "الوظيفة", type: "text" },
-      { key: "wifeName", label: "اسم الزوجة", type: "text" },
-      { key: "wifeMobile", label: "موبيل", type: "tel" },
-      { key: "wifeBirthDate", label: "تاريخ الميلاد", type: "date" },
-      { key: "wifeJob", label: "الوظيفة", type: "text" },
-      { key: "childrenCount", label: "عدد الاولاد", type: "number" },
-      { key: "childName", label: "الاسم", type: "text" },
-      { key: "childBirthDate", label: "تاريخ الميلاد", type: "date" },
-      { key: "schoolYear", label: "السنه الدراسية", type: "text" },
-      { key: "address", label: "العنوان", type: "text" },
-      { key: "confessionFather", label: "اب اعتراف الاسرة", type: "text" },
-      { key: "lastVisitDate", label: "تاريخ اخر زيارة", type: "date" },
-      { key: "notes", label: "ملاحظات", type: "text" }
-    ];
+    <div id="confSummary" class="sum"></div>
+    <input id="confSearch" placeholder="🔍 ابحث بالاسم أو الموبايل..." oninput="render()">
+    <div class="table-scroll" id="confTableWrap">
+      <table><thead><tr id="thead"></tr><tr id="frow"></tr></thead><tbody id="tbody"></tbody></table>
+    </div>
+    <div class="panels-row" id="adminPanels">
+      <div class="card"><h3>🔴 تنبيهات المتأخرين <span id="lateCount"></span></h3><div id="lateList"></div></div>
+      <div class="card"><h3>🎂 أعياد الميلاد</h3><div id="bList"></div></div>
+    </div>
+  </div>
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(DEFAULT_STATE);
-        const parsed = JSON.parse(raw);
-        return {
-          ...structuredClone(DEFAULT_STATE),
-          ...parsed,
-          users: {
-            ...structuredClone(DEFAULT_STATE.users),
-            ...(parsed.users || {})
-          }
-        };
-      } catch {
-        return structuredClone(DEFAULT_STATE);
+  <!-- BROTHERS OF THE LORD (إخوة الرب) -->
+  <div id="bro" class="hidden">
+    <div class="sec-head">
+      <h2 style="margin:0">❤️ متابعة إخوة الرب - <span id="broCount" style="color:#f5d67b"></span></h2>
+      <button onclick="openBroForm(-1)">+ إضافة حالة / أسرة</button>
+    </div>
+    <p style="font-size:13px;color:#ffe9a8;margin:6px 0">💡 دوس على اسم أي عمود للترتيب، أو فلتر من الخانات تحت كل عمود. <button class="ghost sm" onclick="clearBroFilters()">مسح الفلاتر</button></p>
+
+    <div id="broSummary" class="sum"></div>
+    <input id="broSearch" placeholder="🔍 ابحث بالاسم أو الموبايل أو العنوان أو الوظيفة..." oninput="renderBro()">
+    <div class="table-scroll">
+      <table><thead><tr id="broThead"></tr><tr id="broFrow"></tr></thead><tbody id="broTbody"></tbody></table>
+    </div>
+    <div class="panels-row">
+      <div class="card"><h3>⏰ متابعة دورة الدعم المستحقة <span id="broDueCount"></span></h3><div id="broDueList"></div></div>
+      <div class="card"><h3>📊 توزيع أنواع الدعم</h3><div id="broStatsList"></div></div>
+    </div>
+  </div>
+
+  <!-- NEWLYWEDS (حديث الزواج) -->
+  <div id="wed" class="hidden">
+    <div class="sec-head">
+      <h2 style="margin:0">💍 حديث الزواج - <span id="wedCount" style="color:#f5d67b"></span></h2>
+      <button id="wedAddBtn" onclick="openWedForm(-1)">+ إضافة سجل حديث الزواج</button>
+    </div>
+    <p style="font-size:13px;color:#ffe9a8;margin:6px 0">💡 دوس على اسم الزوج أو الزوجة لفتح بروفايل الأسرة بالكامل، أو دوس على اسم أي عمود للترتيب. <button class="ghost sm" onclick="clearWedFilters()">مسح الفلاتر</button></p>
+
+    <div id="wedSummary" class="sum"></div>
+    <input id="wedSearch" placeholder="🔍 ابحث باسم الزوج أو الزوجة أو الأولاد أو الموبيل أو العنوان..." oninput="renderWed()">
+    <div class="table-scroll">
+      <table><thead><tr id="wedThead"></tr><tr id="wedFrow"></tr></thead><tbody id="wedTbody"></tbody></table>
+    </div>
+  </div>
+
+  <!-- CALENDAR -->
+  <div id="cal" class="hidden">
+    <div id="calWrap">
+      <div class="card cal-card">
+        <h2 style="margin-top:0">📅 المواعيد والقداسات</h2>
+        <div class="cal-nav" style="display:flex;gap:8px;align-items:center">
+          <button class="sm" onclick="moveM(-1)">‹</button>
+          <h3 id="calTitle" style="flex:1;text-align:center"></h3>
+          <button class="sm" onclick="moveM(1)">›</button>
+          <button class="sm" onclick="goToday()">اليوم</button>
+          <button class="sm" onclick="openEventForm(-1)">+ معاد جديد</button>
+        </div>
+        <div class="cal" id="calGrid" style="margin-top:12px"></div>
+        <p style="font-size:13px;color:#666;margin-bottom:0">💡 دوس على أي يوم، مواعيده هتطلع في الجنب (أو تحت في الموبايل).</p>
+      </div>
+      <div class="card" id="calDayPanel">
+        <h3 style="margin-top:0">📅 مواعيد اليوم</h3>
+        <div id="dayPanelBody"><p style="color:#666">دوس على أي يوم في الكالندر، ومواعيده هتظهر هنا.</p></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3 style="margin-top:0">📋 كل مواعيدك - تعديل سريع</h3>
+      <div id="evList"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL -->
+<div id="modal" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal()">
+  <div class="card modal-card">
+    <div id="modalBody"></div>
+    <button class="ghost" style="width:100%;margin-top:10px;color:#333;border-color:#999" onclick="closeModal()">إغلاق</button>
+  </div>
+</div>
+
+<script>
+let users={Makary:'123','200':'200'};
+try{
+  let s=localStorage.getItem('adminPass'); if(s) users.Makary=s;
+  let sp=localStorage.getItem('secPass'); if(sp) users['200']=sp;
+}catch(e){}
+let role='admin';
+
+function safeParse(key,fallback){
+  try{
+    let v=localStorage.getItem(key);
+    if(!v) return fallback;
+    let p=JSON.parse(v);
+    return Array.isArray(p)?p:fallback;
+  }catch(e){return fallback;}
+}
+
+let conf=safeParse('conf',[
+  {"name":"مثال: مينا سامي","phone":"01000000001","dob":"1995-03-10","job":"محاسب","addr":"القاهرة","marital":"متزوج","qual":"جامعي","needs":"روحية","notes":"متابع","last":"2026-11-20"},
+  {"name":"مثال: كيرلس عادل","phone":"01000000002","dob":"2000-12-06","job":"طالب","addr":"الجيزة","marital":"أعزب","qual":"ثانوي","needs":"مادية","notes":"","last":"2026-10-01"}
+]);
+
+let brothers=safeParse('brothers',[
+  {"name":"مثال: جرجس فوزي","phone":"01200000001","addr":"شبرا - شارع الترعة","familySize":4,"job":"عامل يومية","lastSupport":"2026-11-25","supportType":"مالي","supportTypeOther":"","supportCycle":"شهري","supportCycleOther":"","notes":"أسرة ملتزمة وتحتاج مساعدة إيجار"},
+  {"name":"مثال: مارينا بطرس","phone":"01200000002","addr":"الزيتون","familySize":3,"job":"بدون عمل","lastSupport":"2026-11-01","supportType":"ادويه","supportTypeOther":"","supportCycle":"اسبوعي","supportCycleOther":"","notes":"علاج شهري مزمن"}
+]);
+
+let newlyweds=safeParse('newlyweds',[]);
+
+let events=safeParse('ev',[]);
+let nowD=new Date();
+let curY=nowD.getFullYear(), curM=nowD.getMonth();
+
+function save(){
+  localStorage.setItem('conf',JSON.stringify(conf));
+  localStorage.setItem('brothers',JSON.stringify(brothers));
+  localStorage.setItem('newlyweds',JSON.stringify(newlyweds));
+  localStorage.setItem('ev',JSON.stringify(events));
+}
+
+function normDigits(str){
+  return (str||'').replace(/[\u200e\u200f\u202a-\u202e\u00a0]/g,'').trim()
+    .replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+    .replace(/[۰-۹]/g,d=>'۰۱۲۳٤۵٦۷۸۹'.indexOf(d));
+}
+
+function toggleLoginReset(){
+  let box=document.getElementById('loginResetBox');
+  if(!box) return;
+  box.classList.toggle('hidden');
+  let msg=document.getElementById('rp_msg'); if(msg) msg.innerText='';
+}
+
+function saveLoginPass(){
+  let acc=document.getElementById('rp_user').value;
+  let cur=normDigits(document.getElementById('rp_cur').value);
+  let nw=normDigits(document.getElementById('rp_new').value);
+  let cf=normDigits(document.getElementById('rp_conf').value);
+  let msg=document.getElementById('rp_msg');
+  if(!cur||!nw||!cf){msg.style.color='#dc2626';msg.innerText='املأ كل الخانات الأول';return;}
+  if(cur!==users[acc]){msg.style.color='#dc2626';msg.innerText='كلمة المرور الحالية غلط';return;}
+  if(nw!==cf){msg.style.color='#dc2626';msg.innerText='كلمة المرور الجديدة وتأكيدها مش مطابقين';return;}
+  users[acc]=nw;
+  try{
+    if(acc==='Makary') localStorage.setItem('adminPass',nw);
+    else localStorage.setItem('secPass',nw);
+  }catch(e){}
+  document.getElementById('rp_cur').value='';
+  document.getElementById('rp_new').value='';
+  document.getElementById('rp_conf').value='';
+  msg.style.color='#16a34a';
+  msg.innerText='✅ تم تغيير كلمة المرور لحساب '+acc+' بنجاح';
+}
+
+function doLogin(){
+  try{
+    let rawU=document.getElementById('u').value||'', rawP=document.getElementById('p').value||'';
+    let u=rawU.replace(/[\u200e\u200f\u202a-\u202e\u00a0]/g,'').trim();
+    let p=rawP.replace(/[\u200e\u200f\u202a-\u202e\u00a0]/g,'').trim();
+    document.getElementById('dbg').innerText='جربت تدخل بـ: ['+u+'] - طول الباسورد: '+p.length+' حرف';
+    if(!u||!p){document.getElementById('err').innerText='اكتب اسم المستخدم وكلمة المرور الأول';return;}
+    let normP=normDigits(p);
+    let normU=normDigits(u);
+    let isSec=(normU==='200'&&normP===users['200']);
+    let isAdmin=(normU.toLowerCase()==='makary'&&normP===users.Makary);
+    if(isSec||isAdmin){
+      role=isSec?'sec':'admin';
+      document.getElementById('err').innerText='';
+      document.getElementById('dbg').innerText='تم الدخول بنجاح...';
+      document.getElementById('login').classList.add('hidden');
+      document.getElementById('app').classList.remove('hidden');
+      document.getElementById('topBtns').classList.remove('hidden');
+      if(role==='sec'){
+        let hb=document.getElementById('homeBtn'); if(hb) hb.style.display='none';
+        let pb=document.getElementById('passBtn'); if(pb) pb.style.display='none';
+        openTab('conf');
+      }else{
+        let hb=document.getElementById('homeBtn'); if(hb) hb.style.display='inline-flex';
+        let pb=document.getElementById('passBtn'); if(pb) pb.style.display='inline-flex';
+        showHome();
       }
+    } else {
+      document.getElementById('err').innerText='اسم المستخدم أو كلمة المرور غلط - اتأكد ان الكيبورد انجليزي، والباسورد '+users.Makary.length+' حروف';
     }
+  }catch(err){ document.getElementById('err').innerText='حصل خطأ: '+err.message; }
+}
 
-    let state = loadState();
-    let activeModal = { collection: null, editId: null, fields: [] };
+function logout(){location.reload()}
+function changePass(){
+  if(role!=='admin')return;
+  let cur=prompt('كلمة المرور الحالية');
+  if(cur!==users.Makary)return alert('كلمة المرور الحالية غلط');
+  let n=prompt('كلمة المرور الجديدة');
+  let c=prompt('تأكيد كلمة المرور الجديدة');
+  if(n&&n===c){users.Makary=n;localStorage.setItem('adminPass',n);alert('تم تغيير الباسورد بنجاح')}
+  else alert('التأكيد مش مطابق');
+}
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+function showHome(){
+  if(role==='sec'){openTab('conf');return;}
+  hideAll();
+  document.getElementById('home').classList.remove('hidden');
+  renderHome();
+}
+function hideAll(){['home','conf','bro','wed','cal'].forEach(id=>document.getElementById(id).classList.add('hidden'))}
+function openTab(t){
+  if(role==='sec'&&t!=='conf'){t='conf';}
+  hideAll();
+  document.getElementById(t).classList.remove('hidden');
+  if(t==='conf')render();
+  if(t==='bro')renderBro();
+  if(t==='wed')renderWed();
+  if(t==='cal')renderCal();
+}
+
+function daysAgo(d){if(!d)return 9999; return Math.floor((new Date()-new Date(d))/86400000)}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+/* ================= CONFESSIONS ================= */
+let sortKey='name', sortDir=1, filters={};
+function setSort(k){ if(sortKey===k) sortDir*=-1; else {sortKey=k; sortDir=1;} render(); }
+function setFilter(k,val){ filters[k]=val; render(); }
+function clearFilters(){ filters={}; document.querySelectorAll('#conf .flt-input').forEach(i=>i.value=''); render(); }
+function getCols(){
+  return role==='sec'
+    ? [['status','الحالة'],['name','اسم المعترف'],['phone','رقم الموبايل'],['dob','تاريخ الميلاد'],['last','تاريخ آخر اعتراف']]
+    : [['status','الحالة'],['name','اسم المعترف'],['phone','رقم الموبايل'],['dob','تاريخ الميلاد'],['job','الوظيفة'],['addr','العنوان'],['marital','الحالة الاجتماعية'],['qual','المؤهل'],['needs','الاحتياجات'],['notes','ملحوظات'],['last','تاريخ آخر اعتراف']];
+}
+function filterInputFor(key){
+  if(key==='status') return '<select class="flt-input" onchange="setFilter(\'status\',this.value)"><option value="">الكل</option><option value="ok" '+(filters.status==='ok'?'selected':'')+'>منتظم 🟢</option><option value="late" '+(filters.status==='late'?'selected':'')+'>متأخر 🔴</option></select>';
+  if(key==='marital') return '<select class="flt-input" onchange="setFilter(\'marital\',this.value)"><option value="">الكل</option>'+['أعزب','متزوج','أرمل','مطلق'].map(o=>'<option '+(filters.marital===o?'selected':'')+'>'+o+'</option>').join('')+'</select>';
+  if(key==='needs') return '<select class="flt-input" onchange="setFilter(\'needs\',this.value)"><option value="">الكل</option>'+['مادية','روحية','نفسية','طبية','غيرها'].map(o=>'<option '+(filters.needs===o?'selected':'')+'>'+o+'</option>').join('')+'</select>';
+  if(key==='dob'||key==='last') return '<input type="date" class="flt-input" value="'+(filters[key]||'')+'" onchange="setFilter(\''+key+'\',this.value)">';
+  return '<input class="flt-input" placeholder="فلتر..." value="'+(filters[key]||'')+'" oninput="setFilter(\''+key+'\',this.value)">';
+}
+function updateCounters(){
+  let el=document.getElementById('confSummary'); if(!el) return;
+  let total=conf.length, reg=conf.filter(c=>daysAgo(c.last)<=30).length, lateN=total-reg;
+  let todayD=new Date(), bToday=conf.filter(c=>{ if(!c.dob) return false; let d=new Date(c.dob); return d.getDate()===todayD.getDate()&&d.getMonth()===todayD.getMonth(); }).length;
+  let trTotal=conf.reduce((s,c)=>s+(c.trainings?c.trainings.length:0),0);
+  if(role==='sec'){
+    el.innerHTML='<div><b>'+total+'</b><span>إجمالي المسجلين</span></div><div><b>'+reg+'</b><span>معترفين آخر 30 يوم</span></div><div><b>'+lateN+'</b><span>متأخرين</span></div><div><b>'+bToday+'</b><span>عيد ميلاد النهاردة 🎂</span></div>';
+  } else {
+    el.innerHTML='<div><b>'+total+'</b><span>إجمالي المعترفين</span></div><div><b>'+reg+'</b><span>منتظمين</span></div><div><b>'+lateN+'</b><span>متأخرين</span></div><div><b>'+trTotal+'</b><span>تدريب روحي 📖</span></div>';
+  }
+}
+function render(){
+  let isSec=(role==='sec');
+  let confEl=document.getElementById('conf'); if(confEl) confEl.classList.toggle('sec-narrow',isSec);
+  let secBox=document.getElementById('secBox'); if(secBox) secBox.classList.toggle('hidden',!isSec);
+  let ap=document.getElementById('adminPanels'); if(ap) ap.style.display=isSec?'none':'grid';
+  let ab=document.getElementById('addBtn'); if(ab) ab.style.display=isSec?'none':'inline-flex';
+  if(isSec){ let sl=document.getElementById('s_last'); if(sl&&!sl.value) sl.value=new Date().toISOString().slice(0,10); }
+  let cols=getCols();
+  updateCounters();
+  let q=(document.getElementById('confSearch')?document.getElementById('confSearch').value||'':'').trim();
+  document.getElementById('thead').innerHTML=cols.map(c=>'<th onclick="setSort(\''+c[0]+'\')">'+c[1]+' '+(sortKey===c[0]?(sortDir===1?'▲':'▼'):'⇅')+'</th>').join('')+(role==='admin'?'<th>تحكم</th>':'');
+  document.getElementById('frow').innerHTML=cols.map(c=>'<th style="background:#3a2a12;padding:4px">'+filterInputFor(c[0])+'</th>').join('')+(role==='admin'?'<th style="background:#3a2a12"></th>':'');
+  let rows=[...conf];
+  if(q) rows=rows.filter(c=>(c.name||'').includes(q)||(c.phone||'').includes(q));
+  rows=rows.filter(c=>cols.every(col=>{
+    let k=col[0], fv=(filters[k]||'').toString().trim().toLowerCase();
+    if(!fv) return true;
+    if(k==='status'){ let ok=daysAgo(c.last)<=30; return fv==='ok'?ok:!ok; }
+    return (c[k]||'').toString().toLowerCase().includes(fv);
+  }));
+  rows.sort((a,b)=>{
+    let av=a[sortKey]||'', bv=b[sortKey]||'';
+    if(sortKey==='status'){ av=daysAgo(a.last)<=30?0:1; bv=daysAgo(b.last)<=30?0:1; return (av-bv)*sortDir; }
+    if(sortKey==='dob'||sortKey==='last'){ av=new Date(av||'1900-01-01'); bv=new Date(bv||'1900-01-01'); return (av-bv)*sortDir; }
+    return String(av).localeCompare(String(bv),'ar')*sortDir;
+  });
+  document.getElementById('confCount').innerText=rows.length+' معترف';
+  document.getElementById('tbody').innerHTML=rows.map(c=>{
+    let idx=conf.indexOf(c), d=daysAgo(c.last), ok=d<=30;
+    let cells=cols.map(col=>{
+      if(col[0]==='status') return '<td><span class="dot '+(ok?'green':'red')+'"></span> '+(ok?'منتظم':'متأخر')+'<br><small>منذ '+d+' يوم</small></td>';
+      if(col[0]==='name'&&role==='admin') return '<td><a href="#" onclick="openProfile('+idx+');return false;" style="color:#8a6d1a;font-weight:900;text-decoration:underline">'+esc(c.name)+' 👤</a></td>';
+      return '<td>'+esc(c[col[0]])+'</td>';
+    }).join('');
+    return '<tr>'+cells+(role==='admin'?'<td><button class="sm" onclick="editConf('+idx+')">تعديل</button> <button class="sm danger" onclick="delConf('+idx+')">حذف</button></td>':'')+'</tr>';
+  }).join('')||'<tr><td colspan="12" style="text-align:center;padding:20px">مفيش نتايج بالفلاتر دي</td></tr>';
+
+  let late=conf.filter(c=>daysAgo(c.last)>30);
+  document.getElementById('lateCount').innerText='('+late.length+')';
+  document.getElementById('lateList').innerHTML=late.map(c=>'<div>🔴 '+esc(c.name)+' - منذ '+daysAgo(c.last)+' يوم</div>').join('')||'لا يوجد متأخرين - الكل منتظم 🎉';
+  let today=new Date();
+  document.getElementById('bList').innerHTML=conf.map(c=>{let dt=new Date(c.dob); return {c, diff:(dt.getMonth()-today.getMonth())*30+(dt.getDate()-today.getDate())}}).filter(x=>x.diff>=0&&x.diff<=30).map(x=>'<div>🎂 '+esc(x.c.name)+' - '+x.c.dob+' (بعد '+x.diff+' يوم)</div>').join('')||'لا توجد أعياد ميلاد قريبة';
+}
+
+function addConf(){ openForm(-1); }
+function openForm(idx){
+  let c=idx>=0?conf[idx]:{name:'',phone:'',dob:'',job:'',addr:'',marital:'متزوج',qual:'',needs:'روحية',notes:'',last:new Date().toISOString().slice(0,10)};
+  openModal('<h3>'+(idx>=0?'✏️ تعديل معترف':'➕ إضافة معترف')+'</h3>'
+    +'<div class="form-grid2">'
+    +'<div><label>اسم المعترف</label><input id="f_name" value="'+esc(c.name)+'"></div>'
+    +'<div><label>رقم الموبايل</label><input id="f_phone" type="tel" value="'+esc(c.phone)+'"></div>'
+    +'<div><label>تاريخ الميلاد</label><input type="date" id="f_dob" value="'+esc(c.dob)+'"></div>'
+    +'<div><label>الوظيفة</label><input id="f_job" value="'+esc(c.job)+'"></div>'
+    +'<div><label>العنوان</label><input id="f_addr" value="'+esc(c.addr)+'"></div>'
+    +'<div><label>الحالة الاجتماعية</label><select id="f_marital"><option>أعزب</option><option>متزوج</option><option>أرمل</option><option>مطلق</option></select></div>'
+    +'<div><label>المؤهل</label><input id="f_qual" value="'+esc(c.qual)+'"></div>'
+    +'<div><label>الاحتياجات</label><select id="f_needs"><option>مادية</option><option>روحية</option><option>نفسية</option><option>طبية</option><option>غيرها</option></select></div>'
+    +'</div>'
+    +'<label>تاريخ آخر اعتراف</label><input type="date" id="f_last" value="'+esc(c.last)+'">'
+    +'<label>ملحوظات</label><textarea id="f_notes">'+esc(c.notes)+'</textarea>'
+    +'<button style="width:100%" onclick="saveForm('+idx+')">💾 حفظ</button>');
+  document.getElementById('f_marital').value=c.marital||'متزوج';
+  document.getElementById('f_needs').value=c.needs||'روحية';
+}
+function saveSec(){
+  let n=(document.getElementById('s_name').value||'').trim(), ph=(document.getElementById('s_phone').value||'').trim(), dob=document.getElementById('s_dob').value, last=document.getElementById('s_last').value||new Date().toISOString().slice(0,10);
+  if(!n){document.getElementById('secMsg').style.color='#dc2626';document.getElementById('secMsg').innerText='اكتب اسم المعترف الأول';return;}
+  conf.push({name:n,phone:ph,dob:dob,last:last,job:'',addr:'',marital:'',qual:'',needs:'',notes:''});
+  save(); render();
+  document.getElementById('s_name').value=''; document.getElementById('s_phone').value=''; document.getElementById('s_dob').value=''; document.getElementById('s_last').value=new Date().toISOString().slice(0,10);
+  let m=document.getElementById('secMsg'); m.style.color='#16a34a'; m.innerText='✅ تم حفظ '+n+' بنجاح - سجل اللي بعده';
+}
+function openProfile(idx){
+  let c=conf[idx]; if(!c.trainings) c.trainings=[];
+  let photo=c.photo?'<img src="'+c.photo+'" style="width:100px;height:100px;object-fit:cover;border-radius:50%;border:3px solid #d4af37">':'<div style="width:100px;height:100px;border-radius:50%;background:#eee;display:flex;align-items:center;justify-content:center;font-size:38px;border:3px solid #d4af37;margin:0 auto">👤</div>';
+  openModal('<div style="text-align:center">'+photo+'<h2 style="margin:8px 0 2px">'+esc(c.name)+'</h2><label>صورة المعترف</label><input type="file" accept="image/*" onchange="uploadPhoto('+idx+',this)"></div>'
+    +'<div class="form-grid2" style="margin-top:8px">'
+    +'<div><label>رقم الموبايل</label><input id="p_phone" type="tel" value="'+esc(c.phone)+'"></div>'
+    +'<div><label>تاريخ الميلاد</label><input type="date" id="p_dob" value="'+esc(c.dob)+'"></div>'
+    +'<div><label>الوظيفة</label><input id="p_job" value="'+esc(c.job)+'"></div>'
+    +'<div><label>العنوان</label><input id="p_addr" value="'+esc(c.addr)+'"></div>'
+    +'<div><label>الحالة الاجتماعية</label><select id="p_marital"><option>أعزب</option><option>متزوج</option><option>أرمل</option><option>مطلق</option></select></div>'
+    +'<div><label>المؤهل</label><input id="p_qual" value="'+esc(c.qual)+'"></div>'
+    +'<div><label>الاحتياجات</label><select id="p_needs"><option>مادية</option><option>روحية</option><option>نفسية</option><option>طبية</option><option>غيرها</option></select></div>'
+    +'<div><label>تاريخ آخر اعتراف</label><input type="date" id="p_last" value="'+esc(c.last)+'"></div>'
+    +'</div><label>ملحوظات</label><textarea id="p_notes">'+esc(c.notes)+'</textarea>'
+    +'<button style="width:100%" onclick="saveProfile('+idx+')">💾 حفظ بيانات البروفايل</button>'
+    +'<div style="background:#fff7d6;border-radius:12px;padding:12px;margin-top:14px"><h3 style="margin:0 0 8px">📖 التدريب الروحي</h3>'
+    +'<div class="form-grid2"><div><label>تاريخ التدريب</label><input type="date" id="tr_date" value="'+new Date().toISOString().slice(0,10)+'"></div><div><label>نوع التدريب</label><select id="tr_type"><option>اعتراف</option><option>إرشاد روحي</option><option>صلاة</option><option>قراءة كتاب مقدس</option><option>صوم</option><option>خدمة</option><option>خلوة</option><option>أخرى</option></select></div></div>'
+    +'<label>ملحوظات التدريب</label><textarea id="tr_notes" placeholder="عمل إيه في التدريب ده؟"></textarea>'
+    +'<label>التقييم</label><select id="tr_eval"><option>ممتاز ⭐⭐⭐</option><option>جيد جدا ⭐⭐</option><option>جيد ⭐</option><option>محتاج متابعة</option></select>'
+    +'<button style="width:100%" onclick="addTraining('+idx+')">+ إضافة تدريب</button>'
+    +'<div style="margin-top:10px;border-top:1px solid #e5d9a0;padding-top:8px">'+(c.trainings.length?c.trainings.map((tr,ti)=>'<div style="background:#fff;border-radius:10px;padding:8px;margin:6px 0;border-right:4px solid #d4af37"><b>'+tr.date+' - '+esc(tr.type)+'</b> <span style="color:#8a6d1a">'+esc(tr.eval)+'</span><br><small>'+esc(tr.notes)+'</small><br><button class="sm danger" style="margin-top:4px" onclick="delTraining('+idx+','+ti+')">حذف التدريب</button></div>').join(''):'<p style="color:#888">لسه مفيش تدريبات مسجلة للمعترف ده.</p>')+'</div></div>');
+  document.getElementById('p_marital').value=c.marital||'متزوج';
+  document.getElementById('p_needs').value=c.needs||'روحية';
+}
+function saveProfile(idx){let c=conf[idx]; c.phone=v('p_phone'); c.dob=v('p_dob'); c.job=v('p_job'); c.addr=v('p_addr'); c.marital=v('p_marital'); c.qual=v('p_qual'); c.needs=v('p_needs'); c.last=v('p_last'); c.notes=v('p_notes'); save(); closeModal(); render(); alert('تم حفظ بروفايل '+c.name);}
+function addTraining(idx){let c=conf[idx]; if(!c.trainings) c.trainings=[]; let d=v('tr_date'), ty=v('tr_type'), no=v('tr_notes'), ev=v('tr_eval'); if(!d){alert('اختر تاريخ التدريب');return;} c.trainings.unshift({date:d,type:ty,notes:no,eval:ev}); save(); closeModal(); openProfile(idx); render();}
+function delTraining(idx,ti){if(confirm('حذف التدريب ده؟')){conf[idx].trainings.splice(ti,1); save(); closeModal(); openProfile(idx); render();}}
+function uploadPhoto(idx,input){let f=input.files[0]; if(!f) return; let r=new FileReader(); r.onload=()=>{conf[idx].photo=r.result; save(); closeModal(); openProfile(idx); render();}; r.readAsDataURL(f);}
+function saveForm(idx){let o={name:v('f_name'),phone:v('f_phone'),dob:v('f_dob'),job:v('f_job'),addr:v('f_addr'),marital:v('f_marital'),qual:v('f_qual'),needs:v('f_needs'),notes:v('f_notes'),last:v('f_last')}; if(!o.name.trim())return alert('اكتب اسم المعترف'); if(idx>=0){o.photo=conf[idx].photo; o.trainings=conf[idx].trainings; conf[idx]=o;} else conf.push(o); save(); closeModal(); render();}
+function editConf(i){openForm(i)}
+function delConf(i){if(confirm('حذف '+conf[i].name+' ؟')){conf.splice(i,1);save();render();}}
+
+/* ================= BROTHERS OF THE LORD (إخوة الرب) ================= */
+let broSortKey='name', broSortDir=1, broFilters={};
+const BRO_COLS=[
+  ['dueStatus','حالة المتابعة'],
+  ['name','الاسم'],
+  ['phone','رقم الموبايل'],
+  ['addr','العنوان'],
+  ['familySize','عدد الأسرة'],
+  ['job','الوظيفة'],
+  ['lastSupport','تاريخ آخر دعم'],
+  ['supportTypeDisplay','نوع الدعم'],
+  ['supportCycleDisplay','دورة الدعم'],
+  ['notes','ملحوظات']
+];
+
+function broTypeLabel(b){
+  if(b.supportType==='اخري') return 'أخرى'+(b.supportTypeOther?': '+b.supportTypeOther:'');
+  return b.supportType||'';
+}
+function broCycleLabel(b){
+  if(b.supportCycle==='اخري') return 'أخرى'+(b.supportCycleOther?': '+b.supportCycleOther:'');
+  return b.supportCycle||'';
+}
+function isBroDue(b){
+  let d=daysAgo(b.lastSupport);
+  if(b.supportCycle==='اسبوعي') return d>=7;
+  if(b.supportCycle==='شهري') return d>=30;
+  return false;
+}
+function setBroSort(k){ if(broSortKey===k) broSortDir*=-1; else {broSortKey=k; broSortDir=1;} renderBro(); }
+function setBroFilter(k,val){ broFilters[k]=val; renderBro(); }
+function clearBroFilters(){ broFilters={}; document.querySelectorAll('#bro .flt-input').forEach(i=>i.value=''); renderBro(); }
+
+function broFilterInputFor(key){
+  if(key==='dueStatus') return '<select class="flt-input" onchange="setBroFilter(\'dueStatus\',this.value)"><option value="">الكل</option><option value="due" '+(broFilters.dueStatus==='due'?'selected':'')+'>مستحق ⏰</option><option value="ok" '+(broFilters.dueStatus==='ok'?'selected':'')+'>تم الصرف 🟢</option></select>';
+  if(key==='familySize') return '<select class="flt-input" onchange="setBroFilter(\'familySize\',this.value)"><option value="">الكل</option>'+Array.from({length:10},(_,i)=>i+1).map(n=>'<option value="'+n+'" '+(String(broFilters.familySize)===String(n)?'selected':'')+'>'+n+'</option>').join('')+'</select>';
+  if(key==='lastSupport') return '<input type="date" class="flt-input" value="'+(broFilters.lastSupport||'')+'" onchange="setBroFilter(\''+key+'\',this.value)">';
+  if(key==='supportTypeDisplay') return '<select class="flt-input" onchange="setBroFilter(\'supportTypeDisplay\',this.value)"><option value="">الكل</option><option value="مالي" '+(broFilters.supportTypeDisplay==='مالي'?'selected':'')+'>مالي</option><option value="عيني" '+(broFilters.supportTypeDisplay==='عيني'?'selected':'')+'>عيني</option><option value="ادويه" '+(broFilters.supportTypeDisplay==='ادويه'?'selected':'')+'>أدوية</option><option value="اخري" '+(broFilters.supportTypeDisplay==='اخري'?'selected':'')+'>أخرى</option></select>';
+  if(key==='supportCycleDisplay') return '<select class="flt-input" onchange="setBroFilter(\'supportCycleDisplay\',this.value)"><option value="">الكل</option><option value="اسبوعي" '+(broFilters.supportCycleDisplay==='اسبوعي'?'selected':'')+'>أسبوعي</option><option value="شهري" '+(broFilters.supportCycleDisplay==='شهري'?'selected':'')+'>شهري</option><option value="مناسبات" '+(broFilters.supportCycleDisplay==='مناسبات'?'selected':'')+'>مناسبات</option><option value="اخري" '+(broFilters.supportCycleDisplay==='اخري'?'selected':'')+'>أخرى</option></select>';
+  return '<input class="flt-input" placeholder="فلتر..." value="'+(broFilters[key]||'')+'" oninput="setBroFilter(\''+key+'\',this.value)">';
+}
+
+function updateBroCounters(){
+  let total=brothers.length;
+  let totalMembers=brothers.reduce((s,b)=>s+(Number(b.familySize)||0),0);
+  let dueN=brothers.filter(b=>isBroDue(b)).length;
+  let monthlyN=brothers.filter(b=>b.supportCycle==='شهري').length;
+  let el=document.getElementById('broSummary');
+  if(el) el.innerHTML=
+    '<div><b>'+total+'</b><span>إجمالي الأسر / الحالات</span></div>'+
+    '<div><b>'+totalMembers+'</b><span>إجمالي الأفراد</span></div>'+
+    '<div><b>'+dueN+'</b><span>مستحقين دعم دلوقتي ⏰</span></div>'+
+    '<div><b>'+monthlyN+'</b><span>دعم شهري منتظم</span></div>';
+}
+
+function renderBro(){
+  updateBroCounters();
+  let q=(document.getElementById('broSearch')?document.getElementById('broSearch').value||'':'').trim().toLowerCase();
+  document.getElementById('broThead').innerHTML=BRO_COLS.map(c=>'<th onclick="setBroSort(\''+c[0]+'\')">'+c[1]+' '+(broSortKey===c[0]?(broSortDir===1?'▲':'▼'):'⇅')+'</th>').join('')+'<th>تحكم</th>';
+  document.getElementById('broFrow').innerHTML=BRO_COLS.map(c=>'<th style="background:#3a2a12;padding:4px">'+broFilterInputFor(c[0])+'</th>').join('')+'<th style="background:#3a2a12"></th>';
+
+  let rows=[...brothers];
+  if(q) rows=rows.filter(b=>
+    (b.name||'').toLowerCase().includes(q)||
+    (b.phone||'').toLowerCase().includes(q)||
+    (b.addr||'').toLowerCase().includes(q)||
+    (b.job||'').toLowerCase().includes(q)||
+    broTypeLabel(b).toLowerCase().includes(q)||
+    broCycleLabel(b).toLowerCase().includes(q)
+  );
+
+  rows=rows.filter(b=>BRO_COLS.every(col=>{
+    let k=col[0], fv=(broFilters[k]||'').toString().trim().toLowerCase();
+    if(!fv) return true;
+    if(k==='dueStatus'){ let due=isBroDue(b); return fv==='due'?due:!due; }
+    if(k==='familySize') return String(b.familySize)===fv;
+    if(k==='supportTypeDisplay') return (b.supportType||'').toLowerCase()===fv;
+    if(k==='supportCycleDisplay') return (b.supportCycle||'').toLowerCase()===fv;
+    return (b[k]||'').toString().toLowerCase().includes(fv);
+  }));
+
+  rows.sort((a,b)=>{
+    let av, bv;
+    if(broSortKey==='dueStatus'){ av=isBroDue(a)?0:1; bv=isBroDue(b)?0:1; return (av-bv)*broSortDir; }
+    if(broSortKey==='familySize'){ av=Number(a.familySize)||0; bv=Number(b.familySize)||0; return (av-bv)*broSortDir; }
+    if(broSortKey==='lastSupport'){ av=new Date(a.lastSupport||'1900-01-01'); bv=new Date(b.lastSupport||'1900-01-01'); return (av-bv)*broSortDir; }
+    if(broSortKey==='supportTypeDisplay'){ av=broTypeLabel(a); bv=broTypeLabel(b); }
+    else if(broSortKey==='supportCycleDisplay'){ av=broCycleLabel(a); bv=broCycleLabel(b); }
+    else { av=a[broSortKey]||''; bv=b[broSortKey]||''; }
+    return String(av).localeCompare(String(bv),'ar')*broSortDir;
+  });
+
+  document.getElementById('broCount').innerText=rows.length+' حالة';
+  document.getElementById('broTbody').innerHTML=rows.map(b=>{
+    let idx=brothers.indexOf(b), d=daysAgo(b.lastSupport), due=isBroDue(b);
+    let statusHtml=due
+      ? '<span class="dot red"></span> مستحق<br><small>منذ '+d+' يوم</small>'
+      : (b.supportCycle==='مناسبات'||b.supportCycle==='اخري'
+          ? '<span class="dot amber"></span> حسب الحاجة<br><small>منذ '+d+' يوم</small>'
+          : '<span class="dot green"></span> منتظم<br><small>منذ '+d+' يوم</small>');
+    return '<tr>'
+      +'<td>'+statusHtml+'</td>'
+      +'<td><strong style="color:#8a6d1a">'+esc(b.name)+'</strong></td>'
+      +'<td>'+esc(b.phone)+'</td>'
+      +'<td>'+esc(b.addr)+'</td>'
+      +'<td><span class="badge">'+(b.familySize||1)+' أفراد</span></td>'
+      +'<td>'+esc(b.job)+'</td>'
+      +'<td>'+esc(b.lastSupport)+'</td>'
+      +'<td><span class="badge">'+esc(broTypeLabel(b))+'</span></td>'
+      +'<td>'+esc(broCycleLabel(b))+'</td>'
+      +'<td>'+esc(b.notes)+'</td>'
+      +'<td><button class="sm" title="تسجيل صرف دعم النهاردة" onclick="renewBroSupport('+idx+')">✅ صرف اليوم</button> <button class="sm" onclick="openBroForm('+idx+')">تعديل</button> <button class="sm danger" onclick="delBro('+idx+')">حذف</button></td>'
+      +'</tr>';
+  }).join('')||'<tr><td colspan="11" style="text-align:center;padding:20px">مفيش حالات مطابقة للفلاتر</td></tr>';
+
+  let dueList=brothers.filter(b=>isBroDue(b));
+  document.getElementById('broDueCount').innerText='('+dueList.length+')';
+  document.getElementById('broDueList').innerHTML=dueList.map(b=>'<div>⏰ <b>'+esc(b.name)+'</b> ('+esc(broCycleLabel(b))+' - '+esc(broTypeLabel(b))+') - آخر دعم منذ '+daysAgo(b.lastSupport)+' يوم</div>').join('')||'لا توجد حالات متأخرة عن موعد الدعم 🎉';
+
+  let counts={};
+  brothers.forEach(b=>{ let k=broTypeLabel(b)||'غير محدد'; counts[k]=(counts[k]||0)+1; });
+  document.getElementById('broStatsList').innerHTML=Object.keys(counts).map(k=>'<div>• <b>'+esc(k)+':</b> '+counts[k]+' أسرة</div>').join('')||'لا توجد بيانات';
+}
+
+function toggleBroOtherInputs(){
+  let st=document.getElementById('b_supportType');
+  let stBox=document.getElementById('b_supportTypeOtherWrap');
+  if(st&&stBox) stBox.classList.toggle('hidden', st.value!=='اخري');
+
+  let sc=document.getElementById('b_supportCycle');
+  let scBox=document.getElementById('b_supportCycleOtherWrap');
+  if(sc&&scBox) scBox.classList.toggle('hidden', sc.value!=='اخري');
+}
+
+function openBroForm(idx){
+  let b=idx>=0?brothers[idx]:{
+    name:'',phone:'',addr:'',familySize:1,job:'',
+    lastSupport:new Date().toISOString().slice(0,10),
+    supportType:'مالي',supportTypeOther:'',
+    supportCycle:'شهري',supportCycleOther:'',
+    notes:''
+  };
+  let famOpts=Array.from({length:10},(_,i)=>i+1).map(n=>'<option value="'+n+'">'+n+'</option>').join('');
+  openModal('<h3>'+(idx>=0?'✏️ تعديل بيانات حالة (إخوة الرب)':'➕ إضافة حالة جديدة (إخوة الرب)')+'</h3>'
+    +'<div class="form-grid2">'
+    +'<div><label>الاسم</label><input id="b_name" placeholder="اسم رب الأسرة أو الحالة" value="'+esc(b.name)+'"></div>'
+    +'<div><label>رقم الموبايل</label><input id="b_phone" type="tel" placeholder="01xxxxxxxxx" value="'+esc(b.phone)+'"></div>'
+    +'<div><label>العنوان</label><input id="b_addr" placeholder="المنطقة / الشارع" value="'+esc(b.addr)+'"></div>'
+    +'<div><label>عدد الأسرة (من 1 لـ 10)</label><select id="b_familySize">'+famOpts+'</select></div>'
+    +'<div><label>الوظيفة</label><input id="b_job" placeholder="الوظيفة الحالية" value="'+esc(b.job)+'"></div>'
+    +'<div><label>تاريخ آخر دعم</label><input type="date" id="b_lastSupport" value="'+esc(b.lastSupport)+'"></div>'
+    +'</div>'
+
+    +'<div class="form-grid2" style="margin-top:4px">'
+    +'<div>'
+    +'<label>نوع الدعم</label>'
+    +'<select id="b_supportType" onchange="toggleBroOtherInputs()">'
+    +'<option value="مالي">مالي</option>'
+    +'<option value="عيني">عيني</option>'
+    +'<option value="ادويه">أدوية</option>'
+    +'<option value="اخري">أخرى</option>'
+    +'</select>'
+    +'<div id="b_supportTypeOtherWrap" class="other-box hidden">'
+    +'<label style="margin-top:0">اكتب نوع الدعم يدوياً</label>'
+    +'<input id="b_supportTypeOther" placeholder="اكتب نوع الدعم هنا..." value="'+esc(b.supportTypeOther||'')+'">'
+    +'</div>'
+    +'</div>'
+
+    +'<div>'
+    +'<label>دورة الدعم</label>'
+    +'<select id="b_supportCycle" onchange="toggleBroOtherInputs()">'
+    +'<option value="اسبوعي">أسبوعي</option>'
+    +'<option value="شهري">شهري</option>'
+    +'<option value="مناسبات">مناسبات</option>'
+    +'<option value="اخري">أخرى</option>'
+    +'</select>'
+    +'<div id="b_supportCycleOtherWrap" class="other-box hidden">'
+    +'<label style="margin-top:0">اكتب دورة الدعم يدوياً</label>'
+    +'<input id="b_supportCycleOther" placeholder="مثلاً: كل أسبوعين / ربع سنوي..." value="'+esc(b.supportCycleOther||'')+'">'
+    +'</div>'
+    +'</div>'
+    +'</div>'
+
+    +'<label>ملحوظات إضافية</label><textarea id="b_notes" placeholder="تفاصيل الحالة أو الاحتياج...">'+esc(b.notes)+'</textarea>'
+    +'<button style="width:100%" onclick="saveBroForm('+idx+')">💾 حفظ البيانات</button>');
+
+  document.getElementById('b_familySize').value=String(b.familySize||1);
+  document.getElementById('b_supportType').value=b.supportType||'مالي';
+  document.getElementById('b_supportCycle').value=b.supportCycle||'شهري';
+  toggleBroOtherInputs();
+}
+
+function saveBroForm(idx){
+  let st=v('b_supportType');
+  let stOther=st==='اخري'?v('b_supportTypeOther').trim():'';
+  let sc=v('b_supportCycle');
+  let scOther=sc==='اخري'?v('b_supportCycleOther').trim():'';
+  let o={
+    name:v('b_name').trim(),
+    phone:v('b_phone').trim(),
+    addr:v('b_addr').trim(),
+    familySize:Number(v('b_familySize'))||1,
+    job:v('b_job').trim(),
+    lastSupport:v('b_lastSupport'),
+    supportType:st,
+    supportTypeOther:stOther,
+    supportCycle:sc,
+    supportCycleOther:scOther,
+    notes:v('b_notes').trim()
+  };
+  if(!o.name) return alert('اكتب الاسم الأول');
+  if(st==='اخري'&&!stOther) return alert('اكتب نوع الدعم اليدوي في الخانة المخصصة');
+  if(sc==='اخري'&&!scOther) return alert('اكتب دورة الدعم اليدوية في الخانة المخصصة');
+  if(idx>=0) brothers[idx]=o; else brothers.push(o);
+  save(); closeModal(); renderBro();
+}
+
+function renewBroSupport(idx){
+  let todayStr=new Date().toISOString().slice(0,10);
+  if(confirm('تسجيل صرف دعم النهاردة ('+todayStr+') لـ '+brothers[idx].name+' ؟')){
+    brothers[idx].lastSupport=todayStr;
+    save(); renderBro();
+  }
+}
+function delBro(idx){
+  if(confirm('حذف '+brothers[idx].name+' من متابعة إخوة الرب؟')){
+    brothers.splice(idx,1); save(); renderBro();
+  }
+}
+
+/* ================= NEWLYWEDS (حديث الزواج) ================= */
+let wedSortKey='husbandName', wedSortDir=1, wedFilters={};
+const WED_COLS=[
+  ['husbandName','اسم الزوج'],
+  ['husbandMobile','موبيل'],
+  ['husbandDob','تاريخ الميلاد'],
+  ['husbandJob','الوظيفة'],
+  ['wifeName','اسم الزوجة'],
+  ['wifeMobile','موبيل'],
+  ['wifeDob','تاريخ الميلاد'],
+  ['wifeJob','الوظيفة'],
+  ['childrenCount','عدد الاولاد'],
+  ['childName','الاسم'],
+  ['childDob','تاريخ الميلاد'],
+  ['schoolYear','السنه الدراسية'],
+  ['address','العنوان'],
+  ['confFather','اب اعتراف الاسرة'],
+  ['lastVisit','تاريخ اخر زيارة'],
+  ['notes','ملاحظات']
+];
+
+function getWedChildren(w){
+  if(Array.isArray(w.children)&&w.children.length) return w.children;
+  if(w.childName||w.childDob||w.schoolYear){
+    return [{name:w.childName||'',dob:w.childDob||'',schoolYear:w.schoolYear||''}];
+  }
+  return [];
+}
+
+function wedSearchText(w,key){
+  let kids=getWedChildren(w);
+  if(key==='childName') return kids.map(k=>k.name).filter(Boolean).join(' - ');
+  if(key==='childDob') return kids.map(k=>k.dob).filter(Boolean).join(' - ');
+  if(key==='schoolYear') return kids.map(k=>k.schoolYear).filter(Boolean).join(' - ');
+  return String(w[key]||'');
+}
+
+function wedCellHtml(w,key,idx,canManage){
+  let kids=getWedChildren(w);
+  if(key==='husbandName'){
+    let label=esc(w.husbandName||'—');
+    return canManage
+      ? '<td><a href="#" onclick="openWedProfile('+idx+');return false;" style="color:#8a6d1a;font-weight:900;text-decoration:underline">'+label+' 👨‍👩‍👧‍👦</a></td>'
+      : '<td><strong style="color:#8a6d1a">'+label+'</strong></td>';
+  }
+  if(key==='wifeName'){
+    let label=esc(w.wifeName||'—');
+    return canManage
+      ? '<td><a href="#" onclick="openWedProfile('+idx+');return false;" style="color:#8a6d1a;font-weight:900;text-decoration:underline">'+label+'</a></td>'
+      : '<td>'+label+'</td>';
+  }
+  if(key==='childrenCount'){
+    let cnt=w.childrenCount!==''&&w.childrenCount!==undefined ? w.childrenCount : kids.length;
+    return '<td><span class="badge">'+esc(cnt)+'</span></td>';
+  }
+  if(key==='childName'){
+    return '<td>'+(kids.length ? kids.map((k,i)=>'<div>'+(kids.length>1?(i+1)+'. ':'')+esc(k.name||'—')+'</div>').join('') : '—')+'</td>';
+  }
+  if(key==='childDob'){
+    return '<td>'+(kids.length ? kids.map(k=>'<div>'+esc(k.dob||'—')+'</div>').join('') : '—')+'</td>';
+  }
+  if(key==='schoolYear'){
+    return '<td>'+(kids.length ? kids.map(k=>'<div>'+esc(k.schoolYear||'—')+'</div>').join('') : '—')+'</td>';
+  }
+  return '<td>'+esc(w[key]||'')+'</td>';
+}
+
+function isWedAdmin(){ return role==='admin'; }
+function setWedSort(k){ if(wedSortKey===k) wedSortDir*=-1; else {wedSortKey=k; wedSortDir=1;} renderWed(); }
+function setWedFilter(k,val){ wedFilters[k]=val; renderWed(); }
+function clearWedFilters(){ wedFilters={}; document.querySelectorAll('#wed .flt-input').forEach(i=>i.value=''); renderWed(); }
+
+function wedFilterInputFor(key){
+  if(key==='husbandDob'||key==='wifeDob'||key==='childDob'||key==='lastVisit'){
+    return '<input type="date" class="flt-input" value="'+(wedFilters[key]||'')+'" onchange="setWedFilter(\''+key+'\',this.value)">';
+  }
+  return '<input class="flt-input" placeholder="فلتر..." value="'+(wedFilters[key]||'')+'" oninput="setWedFilter(\''+key+'\',this.value)">';
+}
+
+function updateWedCounters(){
+  let el=document.getElementById('wedSummary'); if(!el) return;
+  let total=newlyweds.length;
+  let kidsTotal=newlyweds.reduce((s,w)=>s+(Number(w.childrenCount)||getWedChildren(w).length),0);
+  let visited30=newlyweds.filter(w=>w.lastVisit&&daysAgo(w.lastVisit)<=30).length;
+  let noVisit=newlyweds.filter(w=>!w.lastVisit).length;
+  el.innerHTML=
+    '<div><b>'+total+'</b><span>إجمالي الأسر</span></div>'+
+    '<div><b>'+kidsTotal+'</b><span>إجمالي الأولاد</span></div>'+
+    '<div><b>'+visited30+'</b><span>زيارات آخر 30 يوم</span></div>'+
+    '<div><b>'+noVisit+'</b><span>بدون تاريخ زيارة</span></div>';
+}
+
+function renderWed(){
+  let canManage=isWedAdmin();
+  let addBtn=document.getElementById('wedAddBtn');
+  if(addBtn) addBtn.style.display=canManage?'inline-flex':'none';
+
+  updateWedCounters();
+  let q=(document.getElementById('wedSearch')?document.getElementById('wedSearch').value||'':'').trim().toLowerCase();
+  document.getElementById('wedThead').innerHTML=WED_COLS.map(c=>'<th onclick="setWedSort(\''+c[0]+'\')">'+c[1]+' '+(wedSortKey===c[0]?(wedSortDir===1?'▲':'▼'):'⇅')+'</th>').join('')+(canManage?'<th>تحكم</th>':'');
+  document.getElementById('wedFrow').innerHTML=WED_COLS.map(c=>'<th style="background:#3a2a12;padding:4px">'+wedFilterInputFor(c[0])+'</th>').join('')+(canManage?'<th style="background:#3a2a12"></th>':'');
+
+  let rows=[...newlyweds];
+  if(q) rows=rows.filter(w=>WED_COLS.some(col=>wedSearchText(w,col[0]).toLowerCase().includes(q)));
+
+  rows=rows.filter(w=>WED_COLS.every(col=>{
+    let k=col[0], fv=(wedFilters[k]||'').toString().trim().toLowerCase();
+    if(!fv) return true;
+    return wedSearchText(w,k).toLowerCase().includes(fv);
+  }));
+
+  rows.sort((a,b)=>{
+    let av=wedSearchText(a,wedSortKey), bv=wedSearchText(b,wedSortKey);
+    if(wedSortKey==='childrenCount'){
+      let ac=Number(a.childrenCount)||getWedChildren(a).length;
+      let bc=Number(b.childrenCount)||getWedChildren(b).length;
+      return (ac-bc)*wedSortDir;
     }
-
-    function isMakary() {
-      return state.currentUser === "مكاري";
+    if(wedSortKey==='husbandDob'||wedSortKey==='wifeDob'||wedSortKey==='lastVisit'){
+      return (new Date(av||'1900-01-01')-new Date(bv||'1900-01-01'))*wedSortDir;
     }
+    return String(av).localeCompare(String(bv),'ar')*wedSortDir;
+  });
 
-    function escapeHtml(value) {
-      return String(value ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
+  document.getElementById('wedCount').innerText=rows.length+' أسرة';
+  document.getElementById('wedTbody').innerHTML=rows.map(w=>{
+    let idx=newlyweds.indexOf(w);
+    let cells=WED_COLS.map(col=>wedCellHtml(w,col[0],idx,canManage)).join('');
+    return '<tr>'+cells+(canManage?'<td><button class="sm" onclick="openWedProfile('+idx+')">بروفايل</button> <button class="sm" onclick="openWedForm('+idx+')">تعديل</button> <button class="sm danger" onclick="delWed('+idx+')">حذف</button></td>':'')+'</tr>';
+  }).join('')||'<tr><td colspan="17" style="text-align:center;padding:20px">مفيش سجلات في حديث الزواج</td></tr>';
+}
 
-    // Auth & Password Reset
-    const loginScreen = document.getElementById("loginScreen");
-    const portalApp = document.getElementById("portalApp");
-    const loginForm = document.getElementById("loginForm");
-    const loginAlert = document.getElementById("loginAlert");
-    const resetBox = document.getElementById("resetBox");
-    const resetAlert = document.getElementById("resetAlert");
+function renderWedChildrenInputs(existingKids){
+  let wrap=document.getElementById('w_childrenWrap');
+  let cntEl=document.getElementById('w_childrenCount');
+  if(!wrap||!cntEl) return;
 
-    loginForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const username = document.getElementById("loginUser").value.trim();
-      const password = document.getElementById("loginPass").value;
-      const userObj = state.users[username];
-
-      if (!userObj || userObj.password !== password) {
-        loginAlert.textContent = "اسم المستخدم أو كلمة المرور غير صحيحة.";
-        loginAlert.classList.remove("hidden");
-        return;
-      }
-
-      loginAlert.classList.add("hidden");
-      state.currentUser = username;
-      saveState();
-      enterPortal();
+  let currentInputs=[];
+  wrap.querySelectorAll('.child-card').forEach((card,i)=>{
+    currentInputs.push({
+      name:v('wc_name_'+i),
+      dob:v('wc_dob_'+i),
+      schoolYear:v('wc_school_'+i)
     });
+  });
 
-    document.getElementById("openResetBtn").addEventListener("click", () => {
-      resetBox.classList.toggle("hidden");
-      resetAlert.classList.add("hidden");
+  let source=existingKids||currentInputs;
+  let count=Math.max(0,Math.min(15,parseInt(cntEl.value,10)||0));
+
+  if(count===0){
+    wrap.innerHTML='<p style="color:#777;font-size:12px;margin:4px 0">لا يوجد أولاد مسجلين (لو اخترت عدد الأولاد هيفتح خانات لكل ابن/ابنة تلقائياً).</p>';
+    return;
+  }
+
+  let html='';
+  for(let i=0;i<count;i++){
+    let kid=source[i]||{name:'',dob:'',schoolYear:''};
+    html+='<div class="child-card">'
+      +'<div style="font-weight:900;color:#8a6d1a;font-size:13px;margin-bottom:4px">الابن / الابنة رقم ('+(i+1)+')</div>'
+      +'<div class="form-grid3">'
+      +'<div><label>الاسم</label><input id="wc_name_'+i+'" placeholder="اسم الابن/الابنة" value="'+esc(kid.name)+'"></div>'
+      +'<div><label>تاريخ الميلاد</label><input type="date" id="wc_dob_'+i+'" value="'+esc(kid.dob)+'"></div>'
+      +'<div><label>السنه الدراسية</label><input id="wc_school_'+i+'" placeholder="مثال: كيجي 1 / أولى ابتدائي" value="'+esc(kid.schoolYear)+'"></div>'
+      +'</div></div>';
+  }
+  wrap.innerHTML=html;
+}
+
+function openWedForm(idx){
+  if(!isWedAdmin()) return alert('الإضافة والتعديل في حديث الزواج متاحان لحساب Makary فقط');
+  let w=idx>=0?newlyweds[idx]:{
+    husbandName:'',husbandMobile:'',husbandDob:'',husbandJob:'',
+    wifeName:'',wifeMobile:'',wifeDob:'',wifeJob:'',
+    childrenCount:0,children:[],
+    address:'',confFather:'',lastVisit:'',notes:''
+  };
+  let kids=getWedChildren(w);
+  let initCount=w.childrenCount!==''&&w.childrenCount!==undefined ? Number(w.childrenCount) : kids.length;
+
+  openModal('<h3>'+(idx>=0?'✏️ تعديل سجل حديث الزواج':'➕ إضافة سجل حديث الزواج')+'</h3>'
+    +'<div class="sec-subhead">بيانات الزوج</div>'
+    +'<div class="form-grid2">'
+    +'<div><label>اسم الزوج</label><input id="w_husbandName" value="'+esc(w.husbandName)+'"></div>'
+    +'<div><label>موبيل</label><input id="w_husbandMobile" type="tel" value="'+esc(w.husbandMobile)+'"></div>'
+    +'<div><label>تاريخ الميلاد</label><input type="date" id="w_husbandDob" value="'+esc(w.husbandDob)+'"></div>'
+    +'<div><label>الوظيفة</label><input id="w_husbandJob" value="'+esc(w.husbandJob)+'"></div>'
+    +'</div>'
+
+    +'<div class="sec-subhead">بيانات الزوجة</div>'
+    +'<div class="form-grid2">'
+    +'<div><label>اسم الزوجة</label><input id="w_wifeName" value="'+esc(w.wifeName)+'"></div>'
+    +'<div><label>موبيل</label><input id="w_wifeMobile" type="tel" value="'+esc(w.wifeMobile)+'"></div>'
+    +'<div><label>تاريخ الميلاد</label><input type="date" id="w_wifeDob" value="'+esc(w.wifeDob)+'"></div>'
+    +'<div><label>الوظيفة</label><input id="w_wifeJob" value="'+esc(w.wifeJob)+'"></div>'
+    +'</div>'
+
+    +'<div class="sec-subhead">بيانات الأولاد</div>'
+    +'<div><label>عدد الاولاد</label><input id="w_childrenCount" type="number" min="0" max="15" value="'+initCount+'" oninput="renderWedChildrenInputs()" onchange="renderWedChildrenInputs()"></div>'
+    +'<div id="w_childrenWrap"></div>'
+
+    +'<div class="sec-subhead">بيانات الأسرة والمتابعة</div>'
+    +'<div class="form-grid2">'
+    +'<div><label>العنوان</label><input id="w_address" value="'+esc(w.address)+'"></div>'
+    +'<div><label>اب اعتراف الاسرة</label><input id="w_confFather" value="'+esc(w.confFather)+'"></div>'
+    +'<div><label>تاريخ اخر زيارة</label><input type="date" id="w_lastVisit" value="'+esc(w.lastVisit)+'"></div>'
+    +'<div><label>ملاحظات</label><input id="w_notes" value="'+esc(w.notes)+'"></div>'
+    +'</div>'
+    +'<button style="width:100%;margin-top:8px" onclick="saveWedForm('+idx+')">💾 حفظ البيانات</button>');
+
+  renderWedChildrenInputs(kids);
+}
+
+function saveWedForm(idx){
+  if(!isWedAdmin()) return alert('الإضافة والتعديل في حديث الزواج متاحان لحساب Makary فقط');
+  let count=Math.max(0,Math.min(15,parseInt(v('w_childrenCount'),10)||0));
+  let children=[];
+  for(let i=0;i<count;i++){
+    children.push({
+      name:v('wc_name_'+i).trim(),
+      dob:v('wc_dob_'+i),
+      schoolYear:v('wc_school_'+i).trim()
     });
+  }
 
-    document.getElementById("confirmResetBtn").addEventListener("click", () => {
-      const targetUser = document.getElementById("resetUser").value.trim();
-      const newPass = document.getElementById("newPass").value;
+  let o={
+    husbandName:v('w_husbandName').trim(),
+    husbandMobile:v('w_husbandMobile').trim(),
+    husbandDob:v('w_husbandDob'),
+    husbandJob:v('w_husbandJob').trim(),
+    wifeName:v('w_wifeName').trim(),
+    wifeMobile:v('w_wifeMobile').trim(),
+    wifeDob:v('w_wifeDob'),
+    wifeJob:v('w_wifeJob').trim(),
+    childrenCount:count,
+    children:children,
+    childName:children.map(k=>k.name).filter(Boolean).join(' - '),
+    childDob:children.map(k=>k.dob).filter(Boolean).join(' - '),
+    schoolYear:children.map(k=>k.schoolYear).filter(Boolean).join(' - '),
+    address:v('w_address').trim(),
+    confFather:v('w_confFather').trim(),
+    lastVisit:v('w_lastVisit'),
+    notes:v('w_notes').trim()
+  };
 
-      if (!state.users[targetUser]) {
-        resetAlert.className = "alert alert-error";
-        resetAlert.textContent = "المستخدم غير موجود.";
-        resetAlert.classList.remove("hidden");
-        return;
-      }
-      if (!newPass.trim()) {
-        resetAlert.className = "alert alert-error";
-        resetAlert.textContent = "من فضلك أدخل كلمة مرور جديدة.";
-        resetAlert.classList.remove("hidden");
-        return;
-      }
+  if(!o.husbandName&&!o.wifeName) return alert('اكتب اسم الزوج أو اسم الزوجة الأول');
+  if(idx>=0) newlyweds[idx]=o; else newlyweds.push(o);
+  save(); closeModal(); renderWed();
+}
 
-      state.users[targetUser].password = newPass;
-      saveState();
-      resetAlert.className = "alert alert-success";
-      resetAlert.textContent = "تم تحديث كلمة المرور بنجاح.";
-      resetAlert.classList.remove("hidden");
-      document.getElementById("newPass").value = "";
-    });
+function openWedProfile(idx){
+  if(!isWedAdmin()) return;
+  let w=newlyweds[idx]; if(!w) return;
+  let kids=getWedChildren(w);
+  let title='أسرة '+esc(w.husbandName||'')+(w.husbandName&&w.wifeName?' و ':'')+esc(w.wifeName||'');
 
-    document.getElementById("logoutBtn").addEventListener("click", () => {
-      state.currentUser = null;
-      saveState();
-      portalApp.classList.add("hidden");
-      loginScreen.classList.remove("hidden");
-      loginForm.reset();
-    });
+  let kidsHtml=kids.length
+    ? kids.map((k,i)=>'<div class="child-card">'
+        +'<b>'+(i+1)+'. '+esc(k.name||'بدون اسم')+'</b>'
+        +'<div style="font-size:12px;color:#444;margin-top:3px">🎂 تاريخ الميلاد: <b>'+esc(k.dob||'غير مسجل')+'</b> &nbsp;|&nbsp; 🎓 السنة الدراسية: <b>'+esc(k.schoolYear||'غير مسجل')+'</b></div>'
+        +'</div>').join('')
+    : '<p style="color:#777;font-size:13px;margin:4px 0">لا يوجد أولاد مسجلين.</p>';
 
-    function enterPortal() {
-      loginScreen.classList.add("hidden");
-      portalApp.classList.remove("hidden");
-      document.getElementById("currentUserBadge").textContent = `المستخدم: ${state.currentUser}`;
-      document.getElementById("icalUrlInput").value = state.icalUrl || "";
-      renderAll();
-    }
+  openModal(
+    '<div style="text-align:center;margin-bottom:10px">'
+    +'<div style="width:74px;height:74px;border-radius:50%;background:#fff3c4;display:flex;align-items:center;justify-content:center;font-size:34px;border:3px solid #d4af37;margin:0 auto">💍</div>'
+    +'<h2 style="margin:8px 0 2px;color:#2b1d0e">'+title+'</h2>'
+    +'<span class="badge">عدد الأولاد: '+(w.childrenCount!==''&&w.childrenCount!==undefined?w.childrenCount:kids.length)+'</span>'
+    +'</div>'
 
-    // Tabs
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        const target = btn.dataset.tab;
-        document.querySelectorAll(".tab-content").forEach((sec) => {
-          sec.classList.toggle("hidden", sec.id !== `tab-${target}`);
-        });
-      });
-    });
+    +'<div class="form-grid2">'
+    +'<div class="profile-box">'
+    +'<div class="sec-subhead" style="margin-top:0">👨 بيانات الزوج</div>'
+    +'<div class="profile-row"><span>الاسم:</span><b>'+esc(w.husbandName||'—')+'</b></div>'
+    +'<div class="profile-row"><span>موبيل:</span><b>'+esc(w.husbandMobile||'—')+'</b></div>'
+    +'<div class="profile-row"><span>تاريخ الميلاد:</span><b>'+esc(w.husbandDob||'—')+'</b></div>'
+    +'<div class="profile-row"><span>الوظيفة:</span><b>'+esc(w.husbandJob||'—')+'</b></div>'
+    +'</div>'
 
-    // Modal Builder
-    const modalBackdrop = document.getElementById("modalBackdrop");
-    const modalFields = document.getElementById("modalFields");
-    const dynamicForm = document.getElementById("dynamicForm");
+    +'<div class="profile-box">'
+    +'<div class="sec-subhead" style="margin-top:0">👩 بيانات الزوجة</div>'
+    +'<div class="profile-row"><span>الاسم:</span><b>'+esc(w.wifeName||'—')+'</b></div>'
+    +'<div class="profile-row"><span>موبيل:</span><b>'+esc(w.wifeMobile||'—')+'</b></div>'
+    +'<div class="profile-row"><span>تاريخ الميلاد:</span><b>'+esc(w.wifeDob||'—')+'</b></div>'
+    +'<div class="profile-row"><span>الوظيفة:</span><b>'+esc(w.wifeJob||'—')+'</b></div>'
+    +'</div>'
+    +'</div>'
 
-    function openModal({ title, collection, fields, record = null }) {
-      activeModal = { collection, editId: record ? record.id : null, fields };
-      document.getElementById("modalTitle").textContent = title;
-      modalFields.innerHTML = "";
+    +'<div class="profile-box">'
+    +'<div class="sec-subhead" style="margin-top:0">👶 الأولاد ('+kids.length+')</div>'
+    +kidsHtml
+    +'</div>'
 
-      fields.forEach((f) => {
-        const div = document.createElement("div");
-        div.className = "form-group";
-        const val = record ? (record[f.key] ?? "") : "";
-        div.innerHTML = `
-          <label for="field_${f.key}">${escapeHtml(f.label)}</label>
-          <input type="${f.type || "text"}" id="field_${f.key}" name="${f.key}" class="form-control" value="${escapeHtml(val)}" />
-        `;
-        modalFields.appendChild(div);
-      });
+    +'<div class="profile-box">'
+    +'<div class="sec-subhead" style="margin-top:0">🏠 بيانات الأسرة والمتابعة</div>'
+    +'<div class="profile-row"><span>العنوان:</span><b>'+esc(w.address||'—')+'</b></div>'
+    +'<div class="profile-row"><span>أب اعتراف الأسرة:</span><b>'+esc(w.confFather||'—')+'</b></div>'
+    +'<div class="profile-row"><span>تاريخ آخر زيارة:</span><b>'+esc(w.lastVisit||'—')+'</b></div>'
+    +'<div class="profile-row"><span>ملاحظات:</span><b>'+esc(w.notes||'—')+'</b></div>'
+    +'</div>'
 
-      modalBackdrop.classList.remove("hidden");
-    }
+    +'<div class="form-grid2" style="margin-top:10px">'
+    +'<button onclick="renewWedVisit('+idx+')">✅ تسجيل زيارة النهاردة</button>'
+    +'<button onclick="openWedForm('+idx+')">✏️ تعديل بيانات الأسرة</button>'
+    +'</div>'
+  );
+}
 
-    function closeModal() {
-      modalBackdrop.classList.add("hidden");
-      activeModal = { collection: null, editId: null, fields: [] };
-    }
+function renewWedVisit(idx){
+  if(!isWedAdmin()) return;
+  let todayStr=new Date().toISOString().slice(0,10);
+  newlyweds[idx].lastVisit=todayStr;
+  save();
+  renderWed();
+  openWedProfile(idx);
+}
 
-    document.getElementById("closeModalBtn").addEventListener("click", closeModal);
-    document.getElementById("cancelModalBtn").addEventListener("click", closeModal);
+function delWed(idx){
+  if(!isWedAdmin()) return alert('الحذف في حديث الزواج متاح لحساب Makary فقط');
+  let label=newlyweds[idx].husbandName||newlyweds[idx].wifeName||'هذا السجل';
+  if(confirm('حذف '+label+' من حديث الزواج؟')){
+    newlyweds.splice(idx,1); save(); renderWed();
+  }
+}
 
-    dynamicForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const { collection, editId, fields } = activeModal;
-      if (!collection) return;
+/* ================= SHARED & CALENDAR ================= */
+function v(id){let el=document.getElementById(id); return el?el.value:'';}
+function closeModal(){let m=document.getElementById('modal');m.classList.add('hidden');}
+function openModal(html){
+  html='<div style="text-align:left"><button class="ghost sm" style="color:#333;border-color:#999" onclick="closeModal()">✕ إغلاق</button></div>'+html;
+  let m=document.getElementById('modal');
+  m.classList.remove('hidden');
+  document.getElementById('modalBody').innerHTML=html;
+}
 
-      if (collection === "newlyweds" && !isMakary()) {
-        alert("التعديل والإضافة في حديث الزواج متاحان لحساب مكاري فقط.");
-        return;
-      }
+function renderHome(){
+  let t=new Date(); t.setDate(t.getDate()+1);
+  let td=t.toISOString().slice(0,10), today=new Date().toISOString().slice(0,10);
+  document.getElementById('tomDate').innerText=td;
+  document.getElementById('todayDate').innerText=today;
+  document.getElementById('tomList').innerHTML=events.filter(e=>e.date===td).map(e=>'<div>⏰ '+e.time+' - '+esc(e.title)+' ('+esc(e.type)+')</div>').join('')||'مفيش حاجة بكرة - يوم فاضي 🎉';
+  document.getElementById('todayList').innerHTML=events.filter(e=>e.date===today).map(e=>'<div>⏰ '+e.time+' - '+esc(e.title)+' ('+esc(e.type)+')</div>').join('')||'مفيش حاجة النهاردة';
+}
 
-      const item = {};
-      fields.forEach((f) => {
-        item[f.key] = document.getElementById(`field_${f.key}`).value.trim();
-      });
+function renderCal(){
+  let first=new Date(curY,curM,1), days=new Date(curY,curM+1,0).getDate();
+  document.getElementById('calTitle').innerText=first.toLocaleDateString('ar-EG',{month:'long',year:'numeric'});
+  let html=['سبت','أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة'].map(d=>'<div style="background:#d4af37;color:#222;font-weight:900;text-align:center;min-height:28px;display:flex;align-items:center;justify-content:center">'+d+'</div>').join('');
+  let offset=(first.getDay()+1)%7;
+  for(let i=0;i<offset;i++) html+='<div style="opacity:.3;cursor:default"></div>';
+  for(let d=1;d<=days;d++){
+    let ds=curY+'-'+String(curM+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    let evs=events.filter(e=>e.date===ds);
+    let isToday=ds===new Date().toISOString().slice(0,10);
+    let isSel=ds===selectedDay;
+    html+='<div class="'+(isToday?'today':'')+(isSel?' sel-day':'')+'" onclick="openDay(\''+ds+'\')"><b>'+d+'</b>'+(isToday?' <span>اليوم</span>':'')+evs.map(e=>{let gi=events.indexOf(e); return '<span class="ev" style="background:'+col(e.type)+'" onclick="event.stopPropagation();openEventForm('+gi+')">'+(e.time||'')+' '+esc(e.title)+'</span>'}).join('')+'</div>';
+  }
+  document.getElementById('calGrid').innerHTML=html;
+  renderCalList();
+}
 
-      if (editId) {
-        state[collection] = state[collection].map((row) =>
-          row.id === editId ? { ...row, ...item } : row
-        );
-      } else {
-        item.id = `${collection}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-        state[collection].unshift(item);
-      }
+function renderCalList(){
+  let list=[...events].map((e,i)=>({...e,_i:i}));
+  list.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  let el=document.getElementById('evList');
+  if(el) el.innerHTML=list.map(e=>'<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff;border-radius:12px;padding:10px;margin:8px 0;border-right:6px solid '+col(e.type)+'"><div style="min-width:90px;text-align:center"><b>'+e.date+'</b><br><span>'+(e.time||'')+'</span></div><div style="flex:1;min-width:150px"><b>'+esc(e.title)+'</b> ('+esc(e.type)+')<br><small>'+esc(e.loc)+'</small></div><div><button class="sm" onclick="openEventForm('+e._i+')">✏️ تعديل</button> <button class="sm danger" onclick="deleteEvent('+e._i+')">🗑️ حذف</button></div></div>').join('')||'<p style="color:#666">مفيش مواعيد</p>';
+}
 
-      saveState();
-      closeModal();
-      renderAll();
-    });
+function col(t){return t==='قداس'?'#b48a00':t==='موعد'?'#2563eb':t==='زيارة'?'#16a34a':t==='اجتماع'?'#7c3aed':t==='اعترافات'?'#0d9488':'#ea580c'}
+function moveM(n){curM+=n; if(curM>11){curM=0;curY++} if(curM<0){curM=11;curY--} renderCal()}
+function goToday(){let n=new Date();curY=n.getFullYear();curM=n.getMonth();renderCal()}
+let selectedDay='';
 
-    function deleteItem(collection, id) {
-      if (collection === "newlyweds" && !isMakary()) {
-        alert("الحذف في حديث الزواج متاح لحساب مكاري فقط.");
-        return;
-      }
-      if (!confirm("هل أنت متأكد من حذف هذا السجل؟")) return;
-      state[collection] = state[collection].filter((row) => row.id !== id);
-      saveState();
-      renderAll();
-    }
+function openDay(ds){
+  selectedDay=ds;
+  let evs=events.filter(e=>e.date===ds);
+  let body=document.getElementById('dayPanelBody');
+  if(!body) return;
+  body.innerHTML='<h4 style="margin:0 0 8px;color:#8a6d1a">📅 مواعيد '+ds+'</h4>'
+    +(evs.map(e=>{let gi=events.indexOf(e); return '<div class="day-ev"><b>'+(e.time||'')+' - '+esc(e.title)+'</b><br><small>'+esc(e.type)+(e.loc?' - '+esc(e.loc):'')+'</small><br><small>'+esc(e.notes)+'</small><div style="margin-top:6px"><button class="sm" onclick="openEventForm('+gi+')">✏️ تعديل</button> <button class="sm danger" onclick="deleteEventFromDay('+gi+')">🗑️ حذف</button></div></div>'}).join('')||'<p style="color:#666">مفيش مواعيد في اليوم ده.</p>')
+    +'<button onclick="openEventForm(-1,\''+ds+'\')" style="width:100%">+ إضافة معاد في اليوم ده</button>';
+  renderCal();
+}
+function deleteEventFromDay(gi){ deleteEvent(Number(gi)); if(selectedDay) openDay(selectedDay); }
 
-    // Confessions
-    const CONFESSION_FIELDS = [
-      { key: "name", label: "الاسم", type: "text" },
-      { key: "mobile", label: "الموبيل", type: "tel" },
-      { key: "date", label: "التاريخ", type: "date" },
-      { key: "time", label: "الوقت", type: "time" },
-      { key: "notes", label: "ملاحظات", type: "text" }
-    ];
+function openEventForm(idx,presetDate){
+  let e=idx>=0?events[idx]:{title:'',type:'قداس',date:presetDate||new Date().toISOString().slice(0,10),time:'08:00',endTime:'09:00',loc:'',notes:''};
+  openModal('<h3>'+(idx>=0?'✏️ تعديل معاد':'➕ معاد جديد')+'</h3>'
+    +'<label>عنوان المعاد</label><input id="e_title" value="'+esc(e.title)+'">'
+    +'<label>النوع</label><select id="e_type"><option>قداس</option><option>موعد</option><option>زيارة</option><option>اجتماع</option><option>اعترافات</option><option>مناسبة</option></select>'
+    +'<div class="form-grid3"><div><label>التاريخ</label><input type="date" id="e_date" value="'+e.date+'"></div><div><label>من الساعة</label><input type="time" id="e_time" value="'+e.time+'"></div><div><label>للساعة</label><input type="time" id="e_end" value="'+(e.endTime||'09:00')+'"></div></div>'
+    +'<label>المكان</label><input id="e_loc" value="'+esc(e.loc)+'">'
+    +'<label>ملاحظات</label><textarea id="e_notes">'+esc(e.notes)+'</textarea>'
+    +'<button style="width:100%" onclick="saveEvent('+idx+')">💾 حفظ</button>'
+    +(idx>=0?'<button class="danger" style="width:100%;margin-top:6px" onclick="deleteEvent('+idx+')">🗑️ حذف</button>':''));
+  document.getElementById('e_type').value=e.type;
+}
+function saveEvent(idx){
+  let o={title:v('e_title'),type:v('e_type'),date:v('e_date'),time:v('e_time'),endTime:v('e_end'),loc:v('e_loc'),notes:v('e_notes')};
+  if(!o.title)return alert('اكتب عنوان المعاد الأول');
+  if(idx>=0)events[idx]=o; else events.push(o);
+  save(); closeModal(); renderCal(); if(selectedDay) openDay(selectedDay); renderHome();
+}
+function deleteEvent(idx){
+  if(confirm('حذف معاد: '+events[idx].title+' ؟')){
+    events.splice(idx,1); save(); renderCal(); if(selectedDay) openDay(selectedDay); renderHome();
+  }
+}
 
-    document.getElementById("addConfessionBtn").addEventListener("click", () => {
-      openModal({ title: "إضافة موعد اعتراف", collection: "confessions", fields: CONFESSION_FIELDS });
-    });
-    document.getElementById("searchConfessions").addEventListener("input", renderConfessions);
+window.openProfile=openProfile; window.saveProfile=saveProfile; window.addTraining=addTraining; window.delTraining=delTraining; window.uploadPhoto=uploadPhoto;
+window.editConf=editConf; window.delConf=delConf; window.saveSec=saveSec; window.saveForm=saveForm;
+window.openBroForm=openBroForm; window.saveBroForm=saveBroForm; window.renewBroSupport=renewBroSupport; window.delBro=delBro; window.toggleBroOtherInputs=toggleBroOtherInputs;
+window.openWedForm=openWedForm; window.saveWedForm=saveWedForm; window.delWed=delWed; window.clearWedFilters=clearWedFilters;
+window.renderWedChildrenInputs=renderWedChildrenInputs; window.openWedProfile=openWedProfile; window.renewWedVisit=renewWedVisit;
+window.openEventForm=openEventForm; window.saveEvent=saveEvent; window.deleteEvent=deleteEvent; window.openDay=openDay; window.deleteEventFromDay=deleteEventFromDay;
+window.toggleLoginReset=toggleLoginReset; window.saveLoginPass=saveLoginPass;
 
-    function renderConfessions() {
-      const q = document.getElementById("searchConfessions").value.trim().toLowerCase();
-      const tbody = document.getElementById("confessionsBody");
-      const rows = state.confessions.filter((r) =>
-        Object.values(r).some((v) => String(v).toLowerCase().includes(q))
-      );
-
-      tbody.innerHTML = rows.length
-        ? rows.map((r) => `
-            <tr>
-              <td>${escapeHtml(r.name)}</td>
-              <td>${escapeHtml(r.mobile)}</td>
-              <td>${escapeHtml(r.date)}</td>
-              <td>${escapeHtml(r.time)}</td>
-              <td>${escapeHtml(r.notes)}</td>
-              <td class="actions-cell">
-                <button type="button" class="btn btn-secondary btn-sm" onclick="editRecord('confessions', '${r.id}')">تعديل</button>
-                <button type="button" class="btn btn-danger btn-sm" onclick="deleteItem('confessions', '${r.id}')">حذف</button>
-              </td>
-            </tr>
-          `).join("")
-        : `<tr><td colspan="6" style="text-align:center;color:var(--muted);">لا توجد سجلات</td></tr>`;
-    }
-
-    // Brothers of the Lord
-    const BROTHER_FIELDS = [
-      { key: "headName", label: "اسم العائل", type: "text" },
-      { key: "mobile", label: "الموبيل", type: "tel" },
-      { key: "familySize", label: "عدد أفراد الأسرة", type: "number" },
-      { key: "supportType", label: "نوع الدعم", type: "text" },
-      { key: "cycle", label: "دورية الصرف", type: "text" },
-      { key: "notes", label: "ملاحظات", type: "text" }
-    ];
-
-    document.getElementById("addBrotherBtn").addEventListener("click", () => {
-      openModal({ title: "إضافة أسرة - أخوة الرب", collection: "brothers", fields: BROTHER_FIELDS });
-    });
-    document.getElementById("searchBrothers").addEventListener("input", renderBrothers);
-
-    function renderBrothers() {
-      const q = document.getElementById("searchBrothers").value.trim().toLowerCase();
-      const tbody = document.getElementById("brothersBody");
-      const rows = state.brothers.filter((r) =>
-        Object.values(r).some((v) => String(v).toLowerCase().includes(q))
-      );
-
-      tbody.innerHTML = rows.length
-        ? rows.map((r) => `
-            <tr>
-              <td>${escapeHtml(r.headName)}</td>
-              <td>${escapeHtml(r.mobile)}</td>
-              <td>${escapeHtml(r.familySize)}</td>
-              <td>${escapeHtml(r.supportType)}</td>
-              <td>${escapeHtml(r.cycle)}</td>
-              <td>${escapeHtml(r.notes)}</td>
-              <td class="actions-cell">
-                <button type="button" class="btn btn-secondary btn-sm" onclick="editRecord('brothers', '${r.id}')">تعديل</button>
-                <button type="button" class="btn btn-danger btn-sm" onclick="deleteItem('brothers', '${r.id}')">حذف</button>
-              </td>
-            </tr>
-          `).join("")
-        : `<tr><td colspan="7" style="text-align:center;color:var(--muted);">لا توجد سجلات</td></tr>`;
-    }
-
-    // Newlyweds (Makary only for Add/Edit/Delete)
-    document.getElementById("addNewlywedBtn").addEventListener("click", () => {
-      if (!isMakary()) return;
-      openModal({ title: "إضافة سجل - حديث الزواج", collection: "newlyweds", fields: NEWLYWEDS_FIELDS });
-    });
-    document.getElementById("searchNewlyweds").addEventListener("input", renderNewlyweds);
-
-    function renderNewlyweds() {
-      const canManage = isMakary();
-      document.getElementById("newlywedsAdminActions").classList.toggle("hidden", !canManage);
-
-      const q = document.getElementById("searchNewlyweds").value.trim().toLowerCase();
-      const tbody = document.getElementById("newlywedsBody");
-      const rows = state.newlyweds.filter((r) =>
-        Object.values(r).some((v) => String(v).toLowerCase().includes(q))
-      );
-
-      tbody.innerHTML = rows.length
-        ? rows.map((r) => `
-            <tr>
-              <td>${escapeHtml(r.husbandName)}</td>
-              <td>${escapeHtml(r.husbandMobile)}</td>
-              <td>${escapeHtml(r.husbandBirthDate)}</td>
-              <td>${escapeHtml(r.husbandJob)}</td>
-              <td>${escapeHtml(r.wifeName)}</td>
-              <td>${escapeHtml(r.wifeMobile)}</td>
-              <td>${escapeHtml(r.wifeBirthDate)}</td>
-              <td>${escapeHtml(r.wifeJob)}</td>
-              <td>${escapeHtml(r.childrenCount)}</td>
-              <td>${escapeHtml(r.childName)}</td>
-              <td>${escapeHtml(r.childBirthDate)}</td>
-              <td>${escapeHtml(r.schoolYear)}</td>
-              <td>${escapeHtml(r.address)}</td>
-              <td>${escapeHtml(r.confessionFather)}</td>
-              <td>${escapeHtml(r.lastVisitDate)}</td>
-              <td>${escapeHtml(r.notes)}</td>
-              <td class="actions-cell">
-                ${
-                  canManage
-                    ? `<button type="button" class="btn btn-secondary btn-sm" onclick="editRecord('newlyweds', '${r.id}')">تعديل</button>
-                       <button type="button" class="btn btn-danger btn-sm" onclick="deleteItem('newlyweds', '${r.id}')">حذف</button>`
-                    : `<span style="color:var(--muted);font-size:0.8rem;">عرض فقط</span>`
-                }
-              </td>
-            </tr>
-          `).join("")
-        : `<tr><td colspan="17" style="text-align:center;color:var(--muted);">لا توجد سجلات</td></tr>`;
-    }
-
-    // Calendar & iCal
-    const EVENT_FIELDS = [
-      { key: "title", label: "العنوان", type: "text" },
-      { key: "date", label: "التاريخ", type: "date" },
-      { key: "time", label: "الوقت", type: "time" },
-      { key: "details", label: "التفاصيل", type: "text" }
-    ];
-
-    document.getElementById("saveIcalBtn").addEventListener("click", () => {
-      state.icalUrl = document.getElementById("icalUrlInput").value.trim();
-      saveState();
-      alert("تم حفظ رابط iCal بنجاح.");
-    });
-
-    document.getElementById("addEventBtn").addEventListener("click", () => {
-      openModal({ title: "إضافة موعد", collection: "events", fields: EVENT_FIELDS });
-    });
-
-    function renderEvents() {
-      const tbody = document.getElementById("eventsBody");
-      tbody.innerHTML = state.events.length
-        ? state.events.map((r) => `
-            <tr>
-              <td>${escapeHtml(r.title)}</td>
-              <td>${escapeHtml(r.date)}</td>
-              <td>${escapeHtml(r.time)}</td>
-              <td>${escapeHtml(r.details)}</td>
-              <td class="actions-cell">
-                <button type="button" class="btn btn-secondary btn-sm" onclick="editRecord('events', '${r.id}')">تعديل</button>
-                <button type="button" class="btn btn-danger btn-sm" onclick="deleteItem('events', '${r.id}')">حذف</button>
-              </td>
-            </tr>
-          `).join("")
-        : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">لا توجد مواعيد</td></tr>`;
-    }
-
-    window.editRecord = function (collection, id) {
-      if (collection === "newlyweds" && !isMakary()) {
-        alert("التعديل في حديث الزواج متاح لحساب مكاري فقط.");
-        return;
-      }
-      const record = state[collection].find((r) => r.id === id);
-      if (!record) return;
-
-      const map = {
-        confessions: { title: "تعديل موعد اعتراف", fields: CONFESSION_FIELDS },
-        brothers: { title: "تعديل بيانات أسرة", fields: BROTHER_FIELDS },
-        newlyweds: { title: "تعديل سجل حديث الزواج", fields: NEWLYWEDS_FIELDS },
-        events: { title: "تعديل موعد", fields: EVENT_FIELDS }
-      };
-
-      openModal({
-        title: map[collection].title,
-        collection,
-        fields: map[collection].fields,
-        record
-      });
-    };
-
-    window.deleteItem = deleteItem;
-
-    function renderStats() {
-      document.getElementById("statConfessions").textContent = state.confessions.length;
-      document.getElementById("statBrothers").textContent = state.brothers.length;
-      document.getElementById("statNewlyweds").textContent = state.newlyweds.length;
-      document.getElementById("statEvents").textContent = state.events.length;
-    }
-
-    function renderAll() {
-      renderStats();
-      renderConfessions();
-      renderBrothers();
-      renderNewlyweds();
-      renderEvents();
-    }
-
-    if (state.currentUser && state.users[state.currentUser]) {
-      enterPortal();
-    }
-  </script>
+window.addEventListener('load',()=>{let m=document.getElementById('modal'); if(m) m.classList.add('hidden');});
+</script>
 </body>
 </html>
