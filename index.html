@@ -19,6 +19,7 @@ header{position:sticky;top:0;background:rgba(15,10,5,.92);backdrop-filter:blur(1
 button{background:#d4af37;color:#1a120a;border:none;padding:10px 16px;border-radius:10px;font-weight:900;cursor:pointer;font-family:inherit;font-size:14px;transition:transform .12s,opacity .15s;display:inline-flex;align-items:center;justify-content:center;gap:5px}
 button:active{transform:scale(.97)}
 button.ghost{background:transparent;color:#f5d67b;border:1px solid #d4af37}
+button.excel{background:#15803d;color:#fff;border:1px solid #22c55e}
 button.sm{padding:6px 11px;font-size:12px;border-radius:8px}
 button.danger{background:transparent;color:#dc2626;border:1px solid #dc2626}
 
@@ -47,6 +48,7 @@ label{font-weight:700;color:#333;font-size:13px;display:block;margin-top:4px}
 
 /* Tables & Filters */
 .sec-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:6px}
+.sec-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;width:100%;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);background:#fff}
 table{width:100%;min-width:1100px;border-collapse:collapse;background:#fff;color:#222;font-size:13px}
 th,td{padding:10px 9px;border-bottom:1px solid #eee;text-align:right;white-space:nowrap;vertical-align:middle}
@@ -135,6 +137,8 @@ tbody tr:hover{background:#fff3c4}
 <!-- Firebase Compat SDKs (App + Realtime Database) -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<!-- SheetJS (XLSX) for Full Excel Export -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body>
 <div class="overlay"></div>
@@ -145,6 +149,7 @@ tbody tr:hover{background:#fff3c4}
   </div>
   <div id="topBtns" class="hidden">
     <button class="ghost" id="homeBtn" onclick="showHome()">🏠 الرئيسية</button>
+    <button class="excel" id="exportAllBtn" onclick="exportAllExcel()">📥 تصدير شيت شامل</button>
     <button class="ghost" id="passBtn" onclick="changePass()">🔑 الباسورد</button>
     <button onclick="logout()">خروج</button>
   </div>
@@ -224,7 +229,10 @@ tbody tr:hover{background:#fff3c4}
   <div id="conf" class="hidden">
     <div class="sec-head">
       <h2 style="margin:0">الاعترافات - <span id="confCount" style="color:#f5d67b"></span></h2>
-      <button id="addBtn" onclick="addConf()">+ إضافة معترف</button>
+      <div class="sec-actions">
+        <button class="excel" id="confExportBtn" onclick="exportSectionExcel('conf')">📥 تصدير Excel</button>
+        <button id="addBtn" onclick="addConf()">+ إضافة معترف</button>
+      </div>
     </div>
     <p style="font-size:13px;color:#ffe9a8;margin:6px 0">💡 دوس على اسم أي عمود عشان ترتب، واكتب في الخانة اللي تحت كل عمود عشان تفلتر. <button class="ghost sm" onclick="clearFilters()">مسح الفلاتر</button></p>
 
@@ -256,7 +264,10 @@ tbody tr:hover{background:#fff3c4}
   <div id="bro" class="hidden">
     <div class="sec-head">
       <h2 style="margin:0">❤️ متابعة إخوة الرب - <span id="broCount" style="color:#f5d67b"></span></h2>
-      <button onclick="openBroForm(-1)">+ إضافة حالة / أسرة</button>
+      <div class="sec-actions">
+        <button class="excel" id="broExportBtn" onclick="exportSectionExcel('bro')">📥 تصدير Excel</button>
+        <button onclick="openBroForm(-1)">+ إضافة حالة / أسرة</button>
+      </div>
     </div>
     <p style="font-size:13px;color:#ffe9a8;margin:6px 0">💡 دوس على اسم أي عمود للترتيب، أو فلتر من الخانات تحت كل عمود. <button class="ghost sm" onclick="clearBroFilters()">مسح الفلاتر</button></p>
 
@@ -275,7 +286,10 @@ tbody tr:hover{background:#fff3c4}
   <div id="wed" class="hidden">
     <div class="sec-head">
       <h2 style="margin:0">💍 حديث الزواج - <span id="wedCount" style="color:#f5d67b"></span></h2>
-      <button id="wedAddBtn" onclick="openWedForm(-1)">+ إضافة سجل حديث الزواج</button>
+      <div class="sec-actions">
+        <button class="excel" id="wedExportBtn" onclick="exportSectionExcel('wed')">📥 تصدير Excel</button>
+        <button id="wedAddBtn" onclick="openWedForm(-1)">+ إضافة سجل حديث الزواج</button>
+      </div>
     </div>
     <p style="font-size:13px;color:#ffe9a8;margin:6px 0">💡 دوس على اسم الزوج أو الزوجة لفتح بروفايل الأسرة بالكامل، أو دوس على اسم أي عمود للترتيب. <button class="ghost sm" onclick="clearWedFilters()">مسح الفلاتر</button></p>
 
@@ -546,10 +560,12 @@ function doLogin(){
       if(role==='sec'){
         let hb=document.getElementById('homeBtn'); if(hb) hb.style.display='none';
         let pb=document.getElementById('passBtn'); if(pb) pb.style.display='none';
+        let eb=document.getElementById('exportAllBtn'); if(eb) eb.style.display='none';
         openTab('conf');
       }else{
         let hb=document.getElementById('homeBtn'); if(hb) hb.style.display='inline-flex';
         let pb=document.getElementById('passBtn'); if(pb) pb.style.display='inline-flex';
+        let eb=document.getElementById('exportAllBtn'); if(eb) eb.style.display='inline-flex';
         showHome();
       }
     } else {
@@ -589,6 +605,165 @@ function openTab(t){
 function daysAgo(d){if(!d)return 9999; return Math.floor((new Date()-new Date(d))/86400000)}
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 
+/* ================= EXCEL EXPORT (MAKARY ADMIN ONLY) ================= */
+function buildConfSheetRows(){
+  if(!conf.length) return [{'ملاحظة':'لا توجد بيانات مسجلة'}];
+  return conf.map((c,i)=>{
+    let d=daysAgo(c.last);
+    let trList=Array.isArray(c.trainings)?c.trainings:[];
+    let trText=trList.map(t=>(t.date||'')+' ('+(t.type||'')+' - '+(t.eval||'')+(t.notes?': '+t.notes:'')+')').join(' | ');
+    return {
+      '#': i+1,
+      'اسم المعترف': c.name||'',
+      'رقم الموبايل': c.phone||'',
+      'تاريخ الميلاد': c.dob||'',
+      'الوظيفة': c.job||'',
+      'العنوان': c.addr||'',
+      'الحالة الاجتماعية': c.marital||'',
+      'المؤهل': c.qual||'',
+      'الاحتياجات': c.needs||'',
+      'تاريخ آخر اعتراف': c.last||'',
+      'حالة الانتظام': d<=30?'منتظم':'متأخر',
+      'منذ (يوم)': d===9999?'غير مسجل':d,
+      'عدد التدريبات الروحية': trList.length,
+      'سجل التدريب الروحي': trText,
+      'ملحوظات': c.notes||''
+    };
+  });
+}
+
+function buildBroSheetRows(){
+  if(!brothers.length) return [{'ملاحظة':'لا توجد بيانات مسجلة'}];
+  return brothers.map((b,i)=>{
+    let d=daysAgo(b.lastSupport);
+    let due=isBroDue(b);
+    let st=due?'مستحق الآن':(b.supportCycle==='مناسبات'||b.supportCycle==='اخري'?'حسب الحاجة':'منتظم');
+    return {
+      '#': i+1,
+      'الاسم': b.name||'',
+      'رقم الموبايل': b.phone||'',
+      'العنوان': b.addr||'',
+      'عدد أفراد الأسرة': Number(b.familySize)||1,
+      'الوظيفة': b.job||'',
+      'تاريخ آخر دعم': b.lastSupport||'',
+      'منذ (يوم)': d===9999?'غير مسجل':d,
+      'حالة المتابعة': st,
+      'نوع الدعم': broTypeLabel(b),
+      'دورة الدعم': broCycleLabel(b),
+      'ملحوظات': b.notes||''
+    };
+  });
+}
+
+function buildWedSheetRows(){
+  if(!newlyweds.length) return [{'ملاحظة':'لا توجد بيانات مسجلة'}];
+  return newlyweds.map((w,i)=>{
+    let kids=getWedChildren(w);
+    let cnt=w.childrenCount!==''&&w.childrenCount!==undefined ? Number(w.childrenCount) : kids.length;
+    return {
+      '#': i+1,
+      'اسم الزوج': w.husbandName||'',
+      'موبايل الزوج': w.husbandMobile||'',
+      'تاريخ ميلاد الزوج': w.husbandDob||'',
+      'وظيفة الزوج': w.husbandJob||'',
+      'اسم الزوجة': w.wifeName||'',
+      'موبايل الزوجة': w.wifeMobile||'',
+      'تاريخ ميلاد الزوجة': w.wifeDob||'',
+      'وظيفة الزوجة': w.wifeJob||'',
+      'عدد الأولاد': cnt,
+      'أسماء الأولاد': kids.map(k=>k.name).filter(Boolean).join(' - '),
+      'تواريخ ميلاد الأولاد': kids.map(k=>k.dob).filter(Boolean).join(' - '),
+      'السنوات الدراسية': kids.map(k=>k.schoolYear).filter(Boolean).join(' - '),
+      'العنوان': w.address||'',
+      'أب اعتراف الأسرة': w.confFather||'',
+      'تاريخ آخر زيارة': w.lastVisit||'',
+      'ملاحظات': w.notes||''
+    };
+  });
+}
+
+function buildEventsSheetRows(){
+  if(!events.length) return [{'ملاحظة':'لا توجد مواعيد مسجلة'}];
+  let sorted=[...events].sort((a,b)=>((a.date||'')+(a.time||'')).localeCompare((b.date||'')+(b.time||'')));
+  return sorted.map((e,i)=>({
+    '#': i+1,
+    'التاريخ': e.date||'',
+    'من الساعة': e.time||'',
+    'إلى الساعة': e.endTime||'',
+    'النوع': e.type||'',
+    'العنوان / التفاصيل': e.title||'',
+    'المكان': e.loc||'',
+    'ملاحظات': e.notes||''
+  }));
+}
+
+function buildSummarySheetRows(){
+  let todayStr=new Date().toISOString().slice(0,10);
+  let regConf=conf.filter(c=>daysAgo(c.last)<=30).length;
+  let totalBroMembers=brothers.reduce((s,b)=>s+(Number(b.familySize)||0),0);
+  let dueBro=brothers.filter(b=>isBroDue(b)).length;
+  let totalWedKids=newlyweds.reduce((s,w)=>s+(Number(w.childrenCount)||getWedChildren(w).length),0);
+  return [
+    {'البند':'تاريخ التصدير','القيمة':todayStr},
+    {'البند':'إجمالي المعترفين','القيمة':conf.length},
+    {'البند':'المعترفين المنتظمين (آخر 30 يوم)','القيمة':regConf},
+    {'البند':'المعترفين المتأخرين','القيمة':conf.length-regConf},
+    {'البند':'إجمالي أسر إخوة الرب','القيمة':brothers.length},
+    {'البند':'إجمالي أفراد أسر إخوة الرب','القيمة':totalBroMembers},
+    {'البند':'حالات إخوة الرب المستحقة للدعم الآن','القيمة':dueBro},
+    {'البند':'إجمالي أسر حديثي الزواج','القيمة':newlyweds.length},
+    {'البند':'إجمالي أولاد حديثي الزواج','القيمة':totalWedKids},
+    {'البند':'إجمالي المواعيد والقداسات المسجلة','القيمة':events.length}
+  ];
+}
+
+function makeStyledSheet(rows){
+  let ws=XLSX.utils.json_to_sheet(rows);
+  ws['!views']=[{RTL:true}];
+  let keys=Object.keys(rows[0]||{});
+  ws['!cols']=keys.map(k=>{
+    let maxLen=k.length;
+    rows.forEach(r=>{
+      let len=String(r[k]||'').length;
+      if(len>maxLen) maxLen=len;
+    });
+    return {wch:Math.min(48,Math.max(12,maxLen+4))};
+  });
+  return ws;
+}
+
+function exportAllExcel(){
+  if(role!=='admin') return alert('صلاحية التصدير متاحة لحساب Makary فقط');
+  if(typeof XLSX==='undefined') return alert('مكتبة التصدير لسه بتحمل، جرب بعد ثواني أو تأكد من اتصال الإنترنت');
+  let wb=XLSX.utils.book_new();
+  wb.Workbook={Views:[{RTL:true}]};
+  XLSX.utils.book_append_sheet(wb, makeStyledSheet(buildConfSheetRows()), 'الاعترافات');
+  XLSX.utils.book_append_sheet(wb, makeStyledSheet(buildBroSheetRows()), 'إخوة الرب');
+  XLSX.utils.book_append_sheet(wb, makeStyledSheet(buildWedSheetRows()), 'حديث الزواج');
+  XLSX.utils.book_append_sheet(wb, makeStyledSheet(buildEventsSheetRows()), 'المواعيد والقداسات');
+  XLSX.utils.book_append_sheet(wb, makeStyledSheet(buildSummarySheetRows()), 'ملخص إحصائي');
+  let todayStr=new Date().toISOString().slice(0,10);
+  XLSX.writeFile(wb, 'Fr_Makary_Portal_Backup_'+todayStr+'.xlsx');
+}
+
+function exportSectionExcel(sec){
+  if(role!=='admin') return alert('صلاحية التصدير متاحة لحساب Makary فقط');
+  if(typeof XLSX==='undefined') return alert('مكتبة التصدير لسه بتحمل، جرب بعد ثواني');
+  let wb=XLSX.utils.book_new();
+  wb.Workbook={Views:[{RTL:true}]};
+  let todayStr=new Date().toISOString().slice(0,10);
+  if(sec==='conf'){
+    XLSX.utils.book_append_sheet(wb, makeStyledSheet(buildConfSheetRows()), 'الاعترافات');
+    XLSX.writeFile(wb, 'الاعترافات_'+todayStr+'.xlsx');
+  } else if(sec==='bro'){
+    XLSX.utils.book_append_sheet(wb, makeStyledSheet(buildBroSheetRows()), 'إخوة الرب');
+    XLSX.writeFile(wb, 'إخوة_الرب_'+todayStr+'.xlsx');
+  } else if(sec==='wed'){
+    XLSX.utils.book_append_sheet(wb, makeStyledSheet(buildWedSheetRows()), 'حديث الزواج');
+    XLSX.writeFile(wb, 'حديث_الزواج_'+todayStr+'.xlsx');
+  }
+}
+
 /* ================= CONFESSIONS ================= */
 let sortKey='name', sortDir=1, filters={};
 function setSort(k){ if(sortKey===k) sortDir*=-1; else {sortKey=k; sortDir=1;} render(); }
@@ -623,6 +798,7 @@ function render(){
   let secBox=document.getElementById('secBox'); if(secBox) secBox.classList.toggle('hidden',!isSec);
   let ap=document.getElementById('adminPanels'); if(ap) ap.style.display=isSec?'none':'grid';
   let ab=document.getElementById('addBtn'); if(ab) ab.style.display=isSec?'none':'inline-flex';
+  let ceb=document.getElementById('confExportBtn'); if(ceb) ceb.style.display=isSec?'none':'inline-flex';
   if(isSec){ let sl=document.getElementById('s_last'); if(sl&&!sl.value) sl.value=new Date().toISOString().slice(0,10); }
   let cols=getCols();
   updateCounters();
@@ -777,6 +953,7 @@ function updateBroCounters(){
 }
 
 function renderBro(){
+  let beb=document.getElementById('broExportBtn'); if(beb) beb.style.display=(role==='admin')?'inline-flex':'none';
   updateBroCounters();
   let q=(document.getElementById('broSearch')?document.getElementById('broSearch').value||'':'').trim().toLowerCase();
   document.getElementById('broThead').innerHTML=BRO_COLS.map(c=>'<th onclick="setBroSort(\''+c[0]+'\')">'+c[1]+' '+(broSortKey===c[0]?(broSortDir===1?'▲':'▼'):'⇅')+'</th>').join('')+'<th>تحكم</th>';
@@ -1047,6 +1224,8 @@ function renderWed(){
   let canManage=isWedAdmin();
   let addBtn=document.getElementById('wedAddBtn');
   if(addBtn) addBtn.style.display=canManage?'inline-flex':'none';
+  let web=document.getElementById('wedExportBtn');
+  if(web) web.style.display=canManage?'inline-flex':'none';
 
   updateWedCounters();
   let q=(document.getElementById('wedSearch')?document.getElementById('wedSearch').value||'':'').trim().toLowerCase();
@@ -1366,6 +1545,7 @@ window.openWedForm=openWedForm; window.saveWedForm=saveWedForm; window.delWed=de
 window.renderWedChildrenInputs=renderWedChildrenInputs; window.openWedProfile=openWedProfile; window.renewWedVisit=renewWedVisit;
 window.openEventForm=openEventForm; window.saveEvent=saveEvent; window.deleteEvent=deleteEvent; window.openDay=openDay; window.deleteEventFromDay=deleteEventFromDay;
 window.toggleLoginReset=toggleLoginReset; window.saveLoginPass=saveLoginPass;
+window.exportAllExcel=exportAllExcel; window.exportSectionExcel=exportSectionExcel;
 
 window.addEventListener('load',()=>{let m=document.getElementById('modal'); if(m) m.classList.add('hidden');});
 </script>
