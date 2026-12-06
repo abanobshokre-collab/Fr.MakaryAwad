@@ -149,6 +149,8 @@ tbody tr:hover{background:#fff3c4}
   </div>
   <div id="topBtns" class="hidden">
     <button class="ghost" id="homeBtn" onclick="showHome()">🏠 الرئيسية</button>
+    <button class="ghost hidden" id="secConfBtn" onclick="openTab('conf')">✝️ الاعترافات</button>
+    <button class="ghost hidden" id="secWedBtn" onclick="openTab('wed')">💍 حديث الزواج</button>
     <button class="excel" id="exportAllBtn" onclick="exportAllExcel()">📥 تصدير شيت شامل</button>
     <button class="ghost" id="passBtn" onclick="changePass()">🔑 الباسورد</button>
     <button onclick="logout()">خروج</button>
@@ -561,11 +563,15 @@ function doLogin(){
         let hb=document.getElementById('homeBtn'); if(hb) hb.style.display='none';
         let pb=document.getElementById('passBtn'); if(pb) pb.style.display='none';
         let eb=document.getElementById('exportAllBtn'); if(eb) eb.style.display='none';
+        let scb=document.getElementById('secConfBtn'); if(scb) scb.classList.remove('hidden');
+        let swb=document.getElementById('secWedBtn'); if(swb) swb.classList.remove('hidden');
         openTab('conf');
       }else{
         let hb=document.getElementById('homeBtn'); if(hb) hb.style.display='inline-flex';
         let pb=document.getElementById('passBtn'); if(pb) pb.style.display='inline-flex';
         let eb=document.getElementById('exportAllBtn'); if(eb) eb.style.display='inline-flex';
+        let scb=document.getElementById('secConfBtn'); if(scb) scb.classList.add('hidden');
+        let swb=document.getElementById('secWedBtn'); if(swb) swb.classList.add('hidden');
         showHome();
       }
     } else {
@@ -593,7 +599,7 @@ function showHome(){
 }
 function hideAll(){['home','conf','bro','wed','cal'].forEach(id=>document.getElementById(id).classList.add('hidden'))}
 function openTab(t){
-  if(role==='sec'&&t!=='conf'){t='conf';}
+  if(role==='sec'&&t!=='conf'&&t!=='wed'){t='conf';}
   hideAll();
   document.getElementById(t).classList.remove('hidden');
   if(t==='conf')render();
@@ -1195,7 +1201,7 @@ function wedCellHtml(w,key,idx,canManage){
   return '<td>'+esc(w[key]||'')+'</td>';
 }
 
-function isWedAdmin(){ return role==='admin'; }
+function isWedAdmin(){ return role==='admin' || role==='sec'; }
 function setWedSort(k){ if(wedSortKey===k) wedSortDir*=-1; else {wedSortKey=k; wedSortDir=1;} renderWed(); }
 function setWedFilter(k,val){ wedFilters[k]=val; renderWed(); }
 function clearWedFilters(){ wedFilters={}; document.querySelectorAll('#wed .flt-input').forEach(i=>i.value=''); renderWed(); }
@@ -1225,7 +1231,7 @@ function renderWed(){
   let addBtn=document.getElementById('wedAddBtn');
   if(addBtn) addBtn.style.display=canManage?'inline-flex':'none';
   let web=document.getElementById('wedExportBtn');
-  if(web) web.style.display=canManage?'inline-flex':'none';
+  if(web) web.style.display=(role==='admin')?'inline-flex':'none';
 
   updateWedCounters();
   let q=(document.getElementById('wedSearch')?document.getElementById('wedSearch').value||'':'').trim().toLowerCase();
@@ -1299,7 +1305,7 @@ function renderWedChildrenInputs(existingKids){
 }
 
 function openWedForm(idx){
-  if(!isWedAdmin()) return alert('الإضافة والتعديل في حديث الزواج متاحان لحساب Makary فقط');
+  if(!isWedAdmin()) return alert('غير مسموح لك بالتعديل في هذا القسم');
   let w=idx>=0?newlyweds[idx]:{
     husbandName:'',husbandMobile:'',husbandDob:'',husbandJob:'',
     wifeName:'',wifeMobile:'',wifeDob:'',wifeJob:'',
@@ -1343,7 +1349,7 @@ function openWedForm(idx){
 }
 
 function saveWedForm(idx){
-  if(!isWedAdmin()) return alert('الإضافة والتعديل في حديث الزواج متاحان لحساب Makary فقط');
+  if(!isWedAdmin()) return alert('غير مسموح لك بالحفظ في هذا القسم');
   let count=Math.max(0,Math.min(15,parseInt(v('w_childrenCount'),10)||0));
   let children=[];
   for(let i=0;i<count;i++){
@@ -1447,7 +1453,7 @@ function renewWedVisit(idx){
 }
 
 function delWed(idx){
-  if(!isWedAdmin()) return alert('الحذف في حديث الزواج متاح لحساب Makary فقط');
+  if(!isWedAdmin()) return alert('غير مسموح لك بالحذف في هذا القسم');
   let label=newlyweds[idx].husbandName||newlyweds[idx].wifeName||'هذا السجل';
   if(confirm('حذف '+label+' من حديث الزواج؟')){
     newlyweds.splice(idx,1); save(); renderWed();
