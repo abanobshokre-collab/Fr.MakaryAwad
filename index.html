@@ -367,6 +367,7 @@ function sanitizeForFirebase(val){
 let db = null;
 let portalRef = null;
 let isCloudReady = false;
+let isSaving = false;
 
 function setSyncStatus(text, color){
   let b = document.getElementById('syncBadge');
@@ -419,9 +420,9 @@ let nowD=new Date();
 let curY=nowD.getFullYear(), curM=nowD.getMonth();
 
 function normalizeArray(val){
-  if(!val) return [];
-  if(Array.isArray(val)) return sanitizeForFirebase(val.filter(Boolean));
-  if(typeof val === 'object') return sanitizeForFirebase(Object.values(val).filter(Boolean));
+  if(!val || val === "__EMPTY__") return [];
+  if(Array.isArray(val)) return sanitizeForFirebase(val.filter(x => x && x !== "__EMPTY__"));
+  if(typeof val === 'object') return sanitizeForFirebase(Object.values(val).filter(x => x && x !== "__EMPTY__"));
   return [];
 }
 
@@ -438,6 +439,10 @@ function refreshActiveViews(){
 
 function saveLocalOnly(){
   try{
+    localStorage.removeItem('conf');
+    localStorage.removeItem('brothers');
+    localStorage.removeItem('newlyweds');
+    localStorage.removeItem('ev');
     localStorage.setItem('conf',JSON.stringify(sanitizeForFirebase(conf)));
     localStorage.setItem('brothers',JSON.stringify(sanitizeForFirebase(brothers)));
     localStorage.setItem('newlyweds',JSON.stringify(sanitizeForFirebase(newlyweds)));
@@ -452,12 +457,13 @@ function save(){
   events = sanitizeForFirebase(events);
   saveLocalOnly();
   if(portalRef){
+    isSaving = true;
     setSyncStatus('☁️ جاري الحفظ على السحابة...', '#fde047');
     const payload = sanitizeForFirebase({
-      conf: conf,
-      brothers: brothers,
-      newlyweds: newlyweds,
-      events: events,
+      conf: conf.length ? conf : "__EMPTY__",
+      brothers: brothers.length ? brothers : "__EMPTY__",
+      newlyweds: newlyweds.length ? newlyweds : "__EMPTY__",
+      events: events.length ? events : "__EMPTY__",
       passwords: {
         Makary: String(users.Makary || '123'),
         '200': String(users['200'] || '200')
@@ -465,8 +471,10 @@ function save(){
       updatedAt: Date.now()
     });
     portalRef.set(payload).then(()=>{
+      isSaving = false;
       setSyncStatus('🟢 متصل ومتزامن (Firebase)', '#4ade80');
     }).catch((err)=>{
+      isSaving = false;
       console.error('Firebase save error:', err);
       setSyncStatus('⚠️ تعذر الحفظ السحابي (محفوظ محلياً)', '#f87171');
     });
@@ -482,10 +490,10 @@ if(portalRef){
       save();
       return;
     }
-    if(data.conf !== undefined) conf = normalizeArray(data.conf);
-    if(data.brothers !== undefined) brothers = normalizeArray(data.brothers);
-    if(data.newlyweds !== undefined) newlyweds = normalizeArray(data.newlyweds);
-    if(data.events !== undefined) events = normalizeArray(data.events);
+    conf = normalizeArray(data.conf);
+    brothers = normalizeArray(data.brothers);
+    newlyweds = normalizeArray(data.newlyweds);
+    events = normalizeArray(data.events);
     if(data.passwords){
       if(data.passwords.Makary){
         users.Makary = String(data.passwords.Makary);
@@ -498,7 +506,9 @@ if(portalRef){
     }
     saveLocalOnly();
     isCloudReady = true;
-    setSyncStatus('🟢 متصل ومتزامن (Firebase)', '#4ade80');
+    if(!isSaving){
+      setSyncStatus('🟢 متصل ومتزامن (Firebase)', '#4ade80');
+    }
     refreshActiveViews();
   }, (err)=>{
     console.error('Firebase listener error:', err);
@@ -573,6 +583,19 @@ function doLogin(){
         let scb=document.getElementById('secConfBtn'); if(scb) scb.classList.add('hidden');
         let swb=document.getElementById('secWedBtn'); if(swb) swb.classList.add('hidden');
         showHome();
+      }
+      if(portalRef){
+        portalRef.once('value').then((snap)=>{
+          const data = snap.val();
+          if(data){
+            conf = normalizeArray(data.conf);
+            brothers = normalizeArray(data.brothers);
+            newlyweds = normalizeArray(data.newlyweds);
+            events = normalizeArray(data.events);
+            saveLocalOnly();
+            refreshActiveViews();
+          }
+        });
       }
     } else {
       document.getElementById('err').innerText='اسم المستخدم أو كلمة المرور غلط - اتأكد ان الكيبورد انجليزي، والباسورد '+users.Makary.length+' حروف';
@@ -1456,7 +1479,10 @@ function delWed(idx){
   if(!isWedAdmin()) return alert('غير مسموح لك بالحذف في هذا القسم');
   let label=newlyweds[idx].husbandName||newlyweds[idx].wifeName||'هذا السجل';
   if(confirm('حذف '+label+' من حديث الزواج؟')){
-    newlyweds.splice(idx,1); save(); renderWed();
+    newlyweds.splice(idx,1);
+    closeModal();
+    save();
+    renderWed();
   }
 }
 
