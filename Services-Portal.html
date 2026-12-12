@@ -1247,6 +1247,12 @@
                     </div>
                 </div>
                 <input type="text" id="attendance-search" placeholder="🔍 ابحث بالاسم في كشف الغياب..." oninput="renderAttendanceTab()" style="margin-bottom:10px;">
+                <div id="bulk-bar" style="display:none; align-items:center; gap:8px; flex-wrap:wrap; background:#fff; border:1.5px solid #cbd5e1; border-radius:10px; padding:8px 10px; margin-bottom:10px; color:#0f172a;">
+                    <strong id="bulk-count" style="color:#0f172a;">تم تحديد 0 اسم</strong>
+                    <button type="button" class="secondary-btn" style="padding:5px 10px; font-size:12px;" onclick="toggleBulkSelectAll(true)">تحديد الكل الظاهر</button>
+                    <button type="button" class="secondary-btn" style="padding:5px 10px; font-size:12px;" onclick="clearBulkSelection()">إلغاء التحديد</button>
+                    <button type="button" class="danger-btn" style="padding:5px 10px; font-size:12px;" onclick="deleteSelectedMembers()">🗑️ حذف المحددين</button>
+                </div>
                 <div class="table-wrapper">
                     <table>
                         <thead><tr id="attendance-thead"></tr></thead>
@@ -1467,9 +1473,13 @@
         // خدام اتمسحوا من كشف الخدام: كود اليوزر بتاعهم.
         // لازم تتقري بدري لأن كشف الخدام بيتولد أوتوماتيك من اليوزرات.
         let deletedServantUserCodes = [];
+        let deletedRecordIds = [];
+        let deletedUserCodes = [];
         try {
             const __d = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
             if (__d && Array.isArray(__d.deletedServantUserCodes)) deletedServantUserCodes = __d.deletedServantUserCodes.map(String);
+            if (__d && Array.isArray(__d.deletedRecordIds)) deletedRecordIds = __d.deletedRecordIds.map(Number);
+            if (__d && Array.isArray(__d.deletedUserCodes)) deletedUserCodes = __d.deletedUserCodes.map(String);
         } catch (e) {}
         try {
             const __savedPayload = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
@@ -2160,6 +2170,64 @@
             alert(`تم حفظ تعديلات "${updatedName}" وتحديثها في كل الكشوفات.`);
         }
 
+        let bulkSelectedIds = [];
+        function bulkSelectionKey() { return [currentService, currentMode, selectedStage, selectedGender].join('|'); }
+        let bulkSelectionKeyValue = '';
+        function ensureBulkSelectionForCurrentView() {
+            const k = bulkSelectionKey();
+            if (k !== bulkSelectionKeyValue) { bulkSelectionKeyValue = k; bulkSelectedIds = []; }
+        }
+        function filteredListAllChecked() {
+            const searchTerm = (document.getElementById('attendance-search')?.value || '').trim().toLowerCase();
+            const list = getCurrentClassRecords();
+            const visible = searchTerm ? list.filter(st => (st.name || '').toLowerCase().includes(searchTerm)) : list;
+            return visible.length > 0 && visible.every(st => bulkSelectedIds.includes(Number(st.id))) ? 'checked' : '';
+        }
+        function toggleBulkSelect(memberId, checked) {
+            ensureBulkSelectionForCurrentView();
+            const id = Number(memberId);
+            if (checked) { if (!bulkSelectedIds.includes(id)) bulkSelectedIds.push(id); }
+            else { bulkSelectedIds = bulkSelectedIds.filter(x => x !== id); }
+            updateBulkBar();
+        }
+        function toggleBulkSelectAll(checked) {
+            ensureBulkSelectionForCurrentView();
+            const searchTerm = (document.getElementById('attendance-search')?.value || '').trim().toLowerCase();
+            const list = getCurrentClassRecords();
+            const visible = searchTerm ? list.filter(st => (st.name || '').toLowerCase().includes(searchTerm)) : list;
+            if (checked) { visible.forEach(st => { if (!bulkSelectedIds.includes(Number(st.id))) bulkSelectedIds.push(Number(st.id)); }); }
+            else { const vis = new Set(visible.map(st => Number(st.id))); bulkSelectedIds = bulkSelectedIds.filter(x => !vis.has(x)); }
+            renderAttendanceTab();
+        }
+        function clearBulkSelection() { bulkSelectedIds = []; updateBulkBar(); renderAttendanceTab(); }
+        function updateBulkBar() {
+            const bar = document.getElementById('bulk-bar');
+            const countEl = document.getElementById('bulk-count');
+            if (!bar) return;
+            const show = canManageMembers() && bulkSelectedIds.length > 0;
+            bar.style.display = show ? 'flex' : 'none';
+            if (countEl) countEl.textContent = `تم تحديد ${bulkSelectedIds.length} اسم`;
+        }
+        function deleteSelectedMembers() {
+            if (!canManageMembers()) { alert("عذراً، حذف الأسماء متاح فقط لـ Admin و 0 و 41."); return; }
+            ensureBulkSelectionForCurrentView();
+            const ids = [...bulkSelectedIds];
+            if (!ids.length) { alert('حدد اسم واحد على الأقل أولاً.'); return; }
+            const pool = getAllRecordsPool();
+            const names = ids.map(id => (pool.find(item => Number(item.id) === id) || {}).name).filter(Boolean);
+            if (!confirm(`هل أنت متأكد من حذف ${ids.length} اسم نهائيًا؟\n${names.join('، ')}`)) return;
+            ids.forEach(memberId => {
+                const rec = pool.find(item => Number(item.id) === Number(memberId));
+                if (rec && rec.userCode && !deletedServantUserCodes.includes(String(rec.userCode))) deletedServantUserCodes.push(String(rec.userCode));
+                if (!deletedRecordIds.includes(Number(memberId))) deletedRecordIds.push(Number(memberId));
+            });
+            students = students.filter(item => !ids.includes(Number(item.id)));
+            servants = servants.filter(item => !ids.includes(Number(item.id)));
+            bulkSelectedIds = [];
+            persistStateSilently();
+            renderAllClassViews();
+            alert(`تم حذف ${ids.length} اسم من الكشوفات.`);
+        }
         function deleteMemberFromClass(memberId) {
             if (!canManageMembers()) {
                 alert("عذراً، حذف الأسماء متاح فقط لـ Admin و 0 و 41.");
@@ -2175,6 +2243,9 @@
             // وإلا هيرجع تاني مع إعادة توليد كشف الخدام
             if (rec.userCode && !deletedServantUserCodes.includes(String(rec.userCode))) {
                 deletedServantUserCodes.push(String(rec.userCode));
+            }
+            if (!deletedRecordIds.includes(Number(memberId))) {
+                deletedRecordIds.push(Number(memberId));
             }
             students = students.filter(item => Number(item.id) !== Number(memberId));
             servants = servants.filter(item => Number(item.id) !== Number(memberId));
@@ -2307,6 +2378,8 @@
             payload.userPerms = userPerms;
             payload.userAccounts = userAccounts;
             payload.deletedServantUserCodes = deletedServantUserCodes;
+            payload.deletedRecordIds = deletedRecordIds;
+            payload.deletedUserCodes = deletedUserCodes;
             return payload;
         }
         function persistLocalOnly() {
@@ -2340,9 +2413,10 @@
         }
         function scheduleCloudPush() {
             const payload = persistLocalOnly();
+            lastLocalUpdatedAt = payload.updatedAt || Date.now();
             if (isApplyingRemote) return;
             clearTimeout(cloudPushTimer);
-            cloudPushTimer = setTimeout(() => { pushPayloadToCloud(payload, false); }, 500);
+            cloudPushTimer = setTimeout(() => { pushPayloadToCloud(buildCurrentPayload(), false); }, 500);
         }
         function startRealtimeCloudSync() {
             if (!cloudRef || cloudListenerStarted) return;
@@ -2360,15 +2434,17 @@
                 lastCloudHash = remoteHash;
                 isApplyingRemote = true;
                 try {
-                    const hydratedS = hydrateStudents();
-                    const remoteMapS = new Map(remote.students.map(s => [Number(s.id), deserializeFromCloud(s)]));
-                    students = hydratedS.map(st => remoteMapS.has(Number(st.id)) ? hydrateRecord({ ...st, ...remoteMapS.get(Number(st.id)) }, { service: (remoteMapS.get(Number(st.id)) && remoteMapS.get(Number(st.id)).service) || st.service || 'primary' }) : st);
-                    remote.students.forEach(rs => { if (!students.some(st => Number(st.id) === Number(rs.id))) students.push(hydrateRecord(deserializeFromCloud(rs), { service: rs.service || 'primary' })); });
+                    if (Array.isArray(remote.deletedRecordIds)) deletedRecordIds = remote.deletedRecordIds.map(Number);
+                    if (Array.isArray(remote.deletedUserCodes)) deletedUserCodes = remote.deletedUserCodes.map(String);
+                    // FIX: remote is source of truth. Never merge hydrated defaults back in,
+                    // or a delete/edit on another device (or an older cloud copy) resurrects data.
+                    students = remote.students
+                        .filter(rs => !deletedRecordIds.includes(Number(rs.id)))
+                        .map(rs => hydrateRecord(deserializeFromCloud(rs), { service: rs.service || 'primary' }));
                     if (Array.isArray(remote.servants)) {
-                        const hydratedV = hydrateServants();
-                        const remoteMapV = new Map(remote.servants.map(v => [Number(v.id), deserializeFromCloud(v)]));
-                        servants = hydratedV.map(sv => remoteMapV.has(Number(sv.id)) ? hydrateRecord({ ...sv, ...remoteMapV.get(Number(sv.id)) }, { stage: "servants", gender: "خدام", service: 'primary' }) : sv);
-                        remote.servants.forEach(rv => { if (!servants.some(sv => Number(sv.id) === Number(rv.id))) servants.push(hydrateRecord(deserializeFromCloud(rv), { stage: "servants", gender: "خدام", service: 'primary' })); });
+                        servants = remote.servants
+                            .filter(rv => !deletedRecordIds.includes(Number(rv.id)))
+                            .map(rv => hydrateRecord(deserializeFromCloud(rv), { stage: "servants", gender: "خدام", service: 'primary' }));
                     }
                     if (remote.openingSchedules && typeof remote.openingSchedules === 'object') {
                         openingSchedules = {
@@ -2390,8 +2466,9 @@
                                 usersAuthMap[uKey] = { name: uAcc.name, password: uAcc.password };
                             }
                         });
+                        deletedUserCodes.forEach(c => { delete usersAuthMap[c]; });
                     }
-                    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ updatedAt: remote.updatedAt || Date.now(), updatedBy: remote.updatedBy || 'cloud', students, servants, openingSchedules, userPerms, userAccounts })); } catch (e) {}
+                    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ updatedAt: remote.updatedAt || Date.now(), updatedBy: remote.updatedBy || 'cloud', students, servants, openingSchedules, userPerms, userAccounts, deletedServantUserCodes, deletedRecordIds, deletedUserCodes })); } catch (e) {}
                     if (currentUserId && document.getElementById('class-workspace').style.display === 'block') renderAllClassViews();
                     if (currentUserId && document.getElementById('opening-menu') && document.getElementById('opening-menu').style.display === 'block') { renderOpeningScheduleTable(); }
                 } finally { isApplyingRemote = false; }
@@ -2408,32 +2485,21 @@
                 if (!raw) return;
                 const saved = JSON.parse(raw);
 
+                if (Array.isArray(saved.deletedRecordIds)) deletedRecordIds = saved.deletedRecordIds.map(Number);
+                if (Array.isArray(saved.deletedUserCodes)) deletedUserCodes = saved.deletedUserCodes.map(String);
                 if (saved && Array.isArray(saved.students)) {
-                    const savedMap = new Map(saved.students.map(item => [Number(item.id), item]));
-                    const mergedStudents = hydrateStudents().map(st => {
-                        const match = savedMap.get(Number(st.id));
-                        return match ? hydrateRecord({ ...st, ...match }, { service: match.service || st.service || 'primary' }) : st;
-                    });
-                    saved.students.forEach(item => {
-                        if (!mergedStudents.some(st => Number(st.id) === Number(item.id))) {
-                            mergedStudents.push(hydrateRecord(item, { service: item.service || 'primary' }));
-                        }
-                    });
-                    students = mergedStudents;
+                    // FIX: saved data is source of truth. Never re-add hydrated defaults:
+                    // a deleted default student used to come back because the fallback was `st`.
+                    students = saved.students
+                        .filter(item => !deletedRecordIds.includes(Number(item.id)))
+                        .map(item => hydrateRecord(item, { service: item.service || 'primary' }));
                 }
 
                 if (saved && Array.isArray(saved.servants)) {
-                    const savedServantMap = new Map(saved.servants.map(item => [Number(item.id), item]));
-                    const mergedServants = hydrateServants().map(sv => {
-                        const match = savedServantMap.get(Number(sv.id));
-                        return match ? hydrateRecord({ ...sv, ...match }, { stage: "servants", gender: "خدام", service: 'primary' }) : sv;
-                    });
-                    saved.servants.forEach(item => {
-                        if (!mergedServants.some(sv => Number(sv.id) === Number(item.id))) {
-                            mergedServants.push(hydrateRecord(item, { stage: "servants", gender: "خدام", service: 'primary' }));
-                        }
-                    });
-                    servants = mergedServants.filter(sv => !(sv.userCode && deletedServantUserCodes.includes(String(sv.userCode))));
+                    servants = saved.servants
+                        .filter(item => !deletedRecordIds.includes(Number(item.id)))
+                        .map(item => hydrateRecord(item, { stage: "servants", gender: "خدام", service: 'primary' }))
+                        .filter(sv => !(sv.userCode && deletedServantUserCodes.includes(String(sv.userCode))));
                 }
                 if (saved && saved.openingSchedules && typeof saved.openingSchedules === 'object') {
                     openingSchedules = {
@@ -2454,6 +2520,7 @@
                             usersAuthMap[uKey] = { name: uAcc.name, password: uAcc.password };
                         }
                     });
+                    deletedUserCodes.forEach(c => { delete usersAuthMap[c]; });
                 }
                 lastCloudHash = getPayloadHash({ students, servants, openingSchedules, userPerms, userAccounts });
             } catch (e) {
@@ -2506,6 +2573,9 @@
             }
             if (!confirm("هل أنت متأكد من إعادة ضبط جميع بيانات الحضور والافتقاد والمضافين لكل المراحل؟")) return;
             localStorage.removeItem(STORAGE_KEY);
+            deletedRecordIds = [];
+            deletedUserCodes = [];
+            deletedServantUserCodes = [];
             students = hydrateStudents();
             servants = hydrateServants();
             lastCloudHash = "";
@@ -3350,7 +3420,10 @@
                     : "كشف الحضور أيام الجمعة (صف الأيام ثابت أثناء النزول - زر افتقاد كل 3 جمع)";
             }
 
-            let headHtml = '<th class="sticky-name">الاسم</th>';
+            ensureBulkSelectionForCurrentView();
+            let headHtml = '';
+            if (canManageMembers()) headHtml += `<th style="width:34px; text-align:center;"><input type="checkbox" title="تحديد الكل الظاهر" onchange="toggleBulkSelectAll(this.checked)" ${filteredListAllChecked()}></th>`;
+            headHtml += '<th class="sticky-name">الاسم</th>';
             if (currentMode === 'servants') {
                 headHtml += '<th class="att-phone-col">رقم الخادم</th>';
             } else {
@@ -3377,7 +3450,9 @@
             tbody.innerHTML = '';
             filteredList.forEach(st => {
                 const tr = document.createElement('tr');
-                let rowHtml = `<td class="sticky-name">${escapeHtml(st.name)}${renderManageActionsCell(st.id)}</td>`;
+                let rowHtml = '';
+                if (canManageMembers()) rowHtml += `<td style="text-align:center;"><input type="checkbox" class="bulk-check" ${bulkSelectedIds.includes(Number(st.id)) ? 'checked' : ''} onchange="toggleBulkSelect(${st.id}, this.checked)"></td>`;
+                rowHtml += `<td class="sticky-name">${escapeHtml(st.name)}${renderManageActionsCell(st.id)}</td>`;
                 if (currentMode === 'servants') {
                     rowHtml += `<td class="att-phone-cell">${renderPhoneWithWhatsapp(st.fatherPhone, st.fatherWhatsapp)}</td>`;
                 } else {
@@ -3402,6 +3477,7 @@
                 tr.innerHTML = rowHtml;
                 tbody.appendChild(tr);
             });
+            updateBulkBar();
         }
 
         function toggleAttendance(studentId, fridayIndex, isPresent) {
@@ -3847,6 +3923,7 @@
             userAccounts[u] = { name, password: pass };
             // لو اليوزر ده كان ممسوح من كشف الخدام واتحفظ تاني، رجّعه للكشف
             deletedServantUserCodes = deletedServantUserCodes.filter(c => c !== String(u));
+            deletedUserCodes = deletedUserCodes.filter(c => c !== String(u));
             if (!isSuperUser(u)) {
                 userPerms[u] = { services: umReadForm() };
             }
@@ -3863,6 +3940,8 @@
             delete usersAuthMap[u];
             delete userAccounts[u];
             delete userPerms[u];
+            if (!deletedUserCodes.includes(String(u))) deletedUserCodes.push(String(u));
+            if (!deletedServantUserCodes.includes(String(u))) deletedServantUserCodes.push(String(u));
             persistStateSilently();
             umRenderUsersList();
             umNewUser();
