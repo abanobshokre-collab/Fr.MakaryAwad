@@ -34,11 +34,12 @@ label{font-weight:700;color:#333;font-size:13px;display:block;margin-top:4px}
 
 /* Home Grid */
 .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.grid4.sec-home{grid-template-columns:repeat(2,minmax(240px,320px));justify-content:center;gap:22px;max-width:760px;margin:26px auto 0}
+.grid4.sec-home{grid-template-columns:repeat(3,minmax(220px,300px));justify-content:center;gap:22px;max-width:980px;margin:26px auto 0}
 .grid4.sec-home .home-card{min-height:230px;padding:34px 20px;border-radius:26px}
 .grid4.sec-home .home-card .ic{font-size:58px}
 .grid4.sec-home .home-card h2{font-size:23px;margin:14px 0 6px}
 .grid4.sec-home .home-card p{font-size:14px;line-height:1.7}
+@media(max-width:900px){.grid4.sec-home{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.grid4.sec-home .home-card{min-height:190px;padding:24px 12px}}
 @media(max-width:640px){.grid4.sec-home{grid-template-columns:minmax(0,340px)}.grid4.sec-home .home-card{min-height:170px;flex-direction:column;text-align:center;justify-content:center}}
 .home-card{background:rgba(255,248,225,.97);color:#222;border-radius:20px;padding:22px 16px;text-align:center;cursor:pointer;border:3px solid #d4af37;min-height:185px;display:flex;flex-direction:column;justify-content:center;align-items:center;transition:transform .18s,box-shadow .18s}
 .home-card:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(212,175,55,.3)}
@@ -784,7 +785,7 @@ function changePass(){
 
 function showHome(){
   hideAll();
-  var secAllowed=['conf','wed'];
+  var secAllowed=['conf','wed','ift'];
   ['conf','bro','wed','ift','services','cal'].forEach(function(tab){
     var card=document.getElementById('homeCard-'+tab);
     if(card) card.style.display=(role==='sec'&&secAllowed.indexOf(tab)===-1)?'none':'';
@@ -799,7 +800,7 @@ function showHome(){
 }
 function hideAll(){['home','conf','bro','wed','ift','cal','services'].forEach(id=>document.getElementById(id).classList.add('hidden'))}
 function openTab(t){
-  if(role==='sec'&&t!=='conf'&&t!=='wed'){t='conf';}
+  if(role==='sec'&&t!=='conf'&&t!=='wed'&&t!=='ift'){t='conf';}
   hideAll();
   document.getElementById(t).classList.remove('hidden');
   if(t==='conf')render();
@@ -1837,7 +1838,8 @@ function openWedProfile(idx){
     +'<div class="profile-row"><span>العنوان:</span><b>'+esc(w.address||'—')+'</b></div>'
     +'<div class="profile-row"><span>أب اعتراف الأسرة:</span><b>'+esc(w.confFather||'—')+'</b></div>'
     +'<div class="profile-row"><span>تاريخ آخر زيارة:</span><b>'+esc(w.lastVisit||'—')+'</b></div>'
-    +'<div class="profile-row"><span>ملاحظات:</span><b>'+esc(w.notes||'—')+'</b></div>'
+    +'<div><label>📝 ملحوظات (بتظهر ليك انت بس في الجدول)</label><textarea id="ip_notes" rows="3" placeholder="اكتب ملحوظاتك عن الأسرة هنا..." style="width:100%;box-sizing:border-box">'+esc(w.notes||'')+'</textarea></div>'
+    +'<button class="sm" style="margin-top:6px" onclick="saveIftNotes('+idx+')">💾 حفظ الملحوظات</button>'
     +'</div>'
 
     +'<div class="form-grid2" style="margin-top:10px">'
@@ -1899,7 +1901,7 @@ const IFT_COLS=[
   ['lastVisit','تاريخ اخر زيارة'],
   ['notes','ملاحظات']
 ];
-function getIftCols(){ return IFT_COLS; }
+function getIftCols(){ return role==='sec' ? IFT_COLS.filter(c=>c[0]!=='notes') : IFT_COLS; }
 
 function getIftChildren(w){
   if(Array.isArray(w.children)&&w.children.length) return w.children;
@@ -1957,7 +1959,7 @@ function iftCellHtml(w,key,idx,canManage){
   return '<td>'+esc(w[key]||'')+'</td>';
 }
 
-function isIftAdmin(){ return role==='admin'; }
+function isIftAdmin(){ return role==='admin' || role==='sec'; }
 function setIftSort(k){ if(iftSortKey===k) iftSortDir*=-1; else {iftSortKey=k; iftSortDir=1;} renderIft(); }
 function setIftFilter(k,val){ iftFilters[k]=val; renderIft(); }
 function clearIftFilters(){ iftFilters={}; iftRegionFilter=''; document.querySelectorAll('#ift .flt-input').forEach(i=>i.value=''); renderIft(); }
@@ -2045,7 +2047,7 @@ function renderIft(){ renderIftRegionBar(); syncIftTopScroll();
   document.getElementById('iftTbody').innerHTML=rows.map(w=>{
     let idx=iftFamilies.indexOf(w);
     let cells=cols.map(col=>iftCellHtml(w,col[0],idx,canManage)).join('');
-    return '<tr>'+cells+(canManage?'<td>'+(role==='admin'?'<button class="sm" onclick="openIftProfile('+idx+')">بروفايل</button> ':'')+'<button class="sm" onclick="openIftForm('+idx+')">تعديل</button> <button class="sm danger" onclick="delIft('+idx+')">حذف</button></td>':'')+'</tr>';
+    return '<tr>'+cells+(canManage?'<td>'+(role==='admin'?'<button class="sm" onclick="openIftProfile('+idx+')">بروفايل</button> ':'')+'<button class="sm" onclick="openIftForm('+idx+')">تعديل</button>'+(role==='admin'?' <button class="sm danger" onclick="delIft('+idx+')">حذف</button>':'')+'</td>':'')+'</tr>';
   }).join('')||'<tr><td colspan="'+(cols.length+1)+'" style="text-align:center;padding:20px">مفيش سجلات في الافتقاد</td></tr>';
 }
 
@@ -2127,7 +2129,7 @@ function openIftForm(idx){
     +'<div><label>المنطقة</label><select id="i_region">'+iftRegionOptions(w.region||'')+'</select></div>'
     +'<div><label>اب اعتراف الاسرة</label><input id="i_confFather" value="'+esc(w.confFather)+'"></div>'
     +'<div><label>تاريخ اخر زيارة</label><input type="date" id="i_lastVisit" value="'+esc(w.lastVisit)+'"></div>'
-    +'<div><label>ملاحظات</label><input id="i_notes" value="'+esc(w.notes)+'"></div>'
+    +(role==='sec'?'':'<div><label>ملاحظات</label><input id="i_notes" value="'+esc(w.notes)+'"></div>')
     +'</div>'
     +'<button style="width:100%;margin-top:8px" onclick="saveIftForm('+idx+')">💾 حفظ البيانات</button>');
 
@@ -2168,7 +2170,7 @@ function saveIftForm(idx){
     region:v('i_region'),
     confFather:v('i_confFather').trim(),
     lastVisit:v('i_lastVisit')||'',
-    notes:v('i_notes').trim()
+    notes:(role==='sec'&&idx>=0)?(iftFamilies[idx].notes||''):v('i_notes').trim()
   };
 
   if(!o.husbandName&&!o.wifeName) return alert('اكتب اسم الزوج أو اسم الزوجة الأول');
@@ -2177,6 +2179,7 @@ function saveIftForm(idx){
 }
 
 function openIftProfile(idx){
+  if(role==='sec'){ alert('البروفايل متاح لحساب Makary فقط — انت تقدر تعدّل من زرار تعديل.'); return; }
   if(!isIftAdmin()) return;
   let w=iftFamilies[idx]; if(!w) return;
   let kids=getIftChildren(w);
@@ -2264,6 +2267,7 @@ function delIft(idx){
 }
 
 function setIftFamilyRegion(idx,val){ if(!iftFamilies[idx])return; iftFamilies[idx].region=val; save(); renderIft(); }
+function saveIftNotes(idx){ if(role!=='admin'||!iftFamilies[idx])return; iftFamilies[idx].notes=v('ip_notes').trim(); save(); renderIft(); openIftProfile(idx); }
 
 /* ================= SHARED & CALENDAR ================= */
 function v(id){let el=document.getElementById(id); return el?el.value:'';}
