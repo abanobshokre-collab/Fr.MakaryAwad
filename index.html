@@ -50,7 +50,7 @@ label{font-weight:700;color:#333;font-size:13px;display:block;margin-top:4px}
 
 /* Summary Cards */
 .sum{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
-.sum>div{background:#fff;color:#222;border-radius:14px;padding:12px 8px;text-align:center;border:1px solid #e5d9a0;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.sum>div{cursor:pointer;transition:.15s}.sum>div:active{transform:scale(.97)}.sum>div{background:#fff;color:#222;border-radius:14px;padding:12px 8px;text-align:center;border:1px solid #e5d9a0;box-shadow:0 4px 12px rgba(0,0,0,.12)}
 .sum b{font-size:22px;display:block;color:#2b1d0e}
 .sum span{font-size:12px;color:#666;font-weight:700}
 
@@ -1082,15 +1082,58 @@ function filterInputFor(key){
   if(key==='dob'||key==='last') return '<input type="date" class="flt-input" value="'+(filters[key]||'')+'" onchange="setFilter(\''+key+'\',this.value)">';
   return '<input class="flt-input" placeholder="فلتر..." value="'+(filters[key]||'')+'" oninput="setFilter(\''+key+'\',this.value)">';
 }
+
+function openSummaryList(section,type){
+  let title='', rows=[];
+  const person=(name,phone,extra)=>({name:name||'—',phone:phone||'',extra:extra||''});
+  if(section==='conf'){
+    let today=new Date();
+    let list=conf.map((c,i)=>({c:c,i:i}));
+    if(type==='total'){title='إجمالي المسجلين';}
+    else if(type==='recent'){title='معترفين آخر 30 يوم'; list=list.filter(x=>daysAgo(x.c.last)<=30);}
+    else if(type==='late'){title='المتأخرين'; list=list.filter(x=>!(daysAgo(x.c.last)<=30));}
+    else if(type==='birthday'){title='عيد ميلاد النهاردة 🎂'; list=list.filter(x=>{if(!x.c.dob)return false;let d=new Date(x.c.dob);return d.getDate()===today.getDate()&&d.getMonth()===today.getMonth();});}
+    else if(type==='training'){title='التدريب الروحي 📖'; list=list.filter(x=>x.c.trainings&&x.c.trainings.length);}
+    rows=list.map(x=>person(x.c.name,x.c.phone,
+      type==='birthday' ? ('🎂 '+esc(x.c.dob||'')) :
+      type==='training' ? ((x.c.trainings||[]).length+' تدريب') :
+      (x.c.last ? ('آخر اعتراف: '+esc(x.c.last)+' (منذ '+daysAgo(x.c.last)+' يوم)') : 'بدون تاريخ آخر اعتراف')));
+  } else if(section==='bro'){
+    let list=brothers.slice();
+    if(type==='total') title='إجمالي الأسر / الحالات';
+    else if(type==='members'){title='إجمالي الأفراد'; list=list.filter(b=>Number(b.familySize)>0);}
+    else if(type==='due'){title='مستحقين دعم دلوقتي ⏰'; list=list.filter(b=>isBroDue(b));}
+    else if(type==='monthly'){title='دعم شهري منتظم'; list=list.filter(b=>b.supportCycle==='شهري');}
+    rows=list.map(b=>person(b.name,b.phone,'عدد الأفراد: '+(b.familySize||'—')+(b.supportType?' • '+esc(b.supportType):'')));
+  } else if(section==='wed'||section==='ift'){
+    let data=(section==='wed'?newlyweds:iftFamilies), getKids=(section==='wed'?getWedChildren:getIftChildren);
+    let list=data.slice();
+    if(type==='total') title='إجمالي الأسر';
+    else if(type==='kids'){title='إجمالي الأولاد'; list=list.filter(w=>(Number(w.childrenCount)||getKids(w).length)>0);}
+    else if(type==='visited'){title='زيارات آخر 30 يوم'; list=list.filter(w=>w.lastVisit&&daysAgo(w.lastVisit)<=30);}
+    else if(type==='novisit'){title='بدون تاريخ زيارة'; list=list.filter(w=>!w.lastVisit);}
+    rows=list.map(w=>{
+      let kids=getKids(w).map(k=>k.name).filter(Boolean).join(' - ');
+      let extra= type==='kids' ? ('الأولاد ('+(Number(w.childrenCount)||getKids(w).length)+')'+(kids?': '+esc(kids):'')) :
+                 (w.lastVisit?('آخر زيارة: '+esc(w.lastVisit)):'بدون تاريخ زيارة');
+      if(section==='ift'&&w.region) extra+=' • '+esc(w.region);
+      return person((w.husbandName||'—')+(w.wifeName?' و '+w.wifeName:''), w.husbandMobile||w.wifeMobile||'', extra);
+    });
+  }
+  let body=rows.length ? rows.map((r,i)=>'<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px 4px;border-bottom:1px solid #eee;text-align:right"><div><b>'+(i+1)+'. '+esc(r.name)+'</b>'+(r.extra?'<div style="color:#666;font-size:13px;margin-top:2px">'+r.extra+'</div>':'')+'</div>'+(r.phone?'<div style="white-space:nowrap">'+waHtml(r.phone)+'<div style="font-size:13px;color:#555">'+esc(r.phone)+'</div></div>':'')+'</div>').join('')
+    : '<p style="text-align:center;color:#666;padding:20px">مفيش أسامي في الخانة دي</p>';
+  openModal('<h3 style="margin:4px 0 2px;text-align:center">'+title+'</h3><p style="text-align:center;color:#8a6d1a;font-weight:900;margin:0 0 8px">'+rows.length+' اسم</p><div style="max-height:62vh;overflow:auto">'+body+'</div>');
+}
+
 function updateCounters(){
   let el=document.getElementById('confSummary'); if(!el) return;
   let total=conf.length, reg=conf.filter(c=>daysAgo(c.last)<=30).length, lateN=total-reg;
   let todayD=new Date(), bToday=conf.filter(c=>{ if(!c.dob) return false; let d=new Date(c.dob); return d.getDate()===todayD.getDate()&&d.getMonth()===todayD.getMonth(); }).length;
   let trTotal=conf.reduce((s,c)=>s+(c.trainings?c.trainings.length:0),0);
   if(role==='sec'){
-    el.innerHTML='<div><b>'+total+'</b><span>إجمالي المسجلين</span></div><div><b>'+reg+'</b><span>معترفين آخر 30 يوم</span></div><div><b>'+lateN+'</b><span>متأخرين</span></div><div><b>'+bToday+'</b><span>عيد ميلاد النهاردة 🎂</span></div>';
+    el.innerHTML='<div onclick="openSummaryList(\'conf\',\'total\')"><b>'+total+'</b><span>إجمالي المسجلين 👆</span></div><div onclick="openSummaryList(\'conf\',\'recent\')"><b>'+reg+'</b><span>معترفين آخر 30 يوم 👆</span></div><div onclick="openSummaryList(\'conf\',\'late\')"><b>'+lateN+'</b><span>متأخرين 👆</span></div><div onclick="openSummaryList(\'conf\',\'birthday\')"><b>'+bToday+'</b><span>عيد ميلاد النهاردة 🎂 👆</span></div>';
   } else {
-    el.innerHTML='<div><b>'+total+'</b><span>إجمالي المعترفين</span></div><div><b>'+reg+'</b><span>منتظمين</span></div><div><b>'+lateN+'</b><span>متأخرين</span></div><div><b>'+trTotal+'</b><span>تدريب روحي 📖</span></div>';
+    el.innerHTML='<div onclick="openSummaryList(\'conf\',\'total\')"><b>'+total+'</b><span>إجمالي المعترفين 👆</span></div><div onclick="openSummaryList(\'conf\',\'recent\')"><b>'+reg+'</b><span>منتظمين 👆</span></div><div onclick="openSummaryList(\'conf\',\'late\')"><b>'+lateN+'</b><span>متأخرين 👆</span></div><div onclick="openSummaryList(\'conf\',\'training\')"><b>'+trTotal+'</b><span>تدريب روحي 📖 👆</span></div>';
   }
 }
 function render(){
@@ -1292,10 +1335,10 @@ function updateBroCounters(){
   let monthlyN=brothers.filter(b=>b.supportCycle==='شهري').length;
   let el=document.getElementById('broSummary');
   if(el) el.innerHTML=
-    '<div><b>'+total+'</b><span>إجمالي الأسر / الحالات</span></div>'+
-    '<div><b>'+totalMembers+'</b><span>إجمالي الأفراد</span></div>'+
-    '<div><b>'+dueN+'</b><span>مستحقين دعم دلوقتي ⏰</span></div>'+
-    '<div><b>'+monthlyN+'</b><span>دعم شهري منتظم</span></div>';
+    '<div onclick="openSummaryList(\'bro\',\'total\')"><b>'+total+'</b><span>إجمالي الأسر / الحالات 👆</span></div>'+
+    '<div onclick="openSummaryList(\'bro\',\'members\')"><b>'+totalMembers+'</b><span>إجمالي الأفراد 👆</span></div>'+
+    '<div onclick="openSummaryList(\'bro\',\'due\')"><b>'+dueN+'</b><span>مستحقين دعم دلوقتي ⏰ 👆</span></div>'+
+    '<div onclick="openSummaryList(\'bro\',\'monthly\')"><b>'+monthlyN+'</b><span>دعم شهري منتظم 👆</span></div>';
 }
 
 function renderBro(){
@@ -1585,10 +1628,10 @@ function updateWedCounters(){
   let visited30=newlyweds.filter(w=>w.lastVisit&&daysAgo(w.lastVisit)<=30).length;
   let noVisit=newlyweds.filter(w=>!w.lastVisit).length;
   el.innerHTML=
-    '<div><b>'+total+'</b><span>إجمالي الأسر</span></div>'+
-    '<div><b>'+kidsTotal+'</b><span>إجمالي الأولاد</span></div>'+
-    '<div><b>'+visited30+'</b><span>زيارات آخر 30 يوم</span></div>'+
-    '<div><b>'+noVisit+'</b><span>بدون تاريخ زيارة</span></div>';
+    '<div onclick="openSummaryList(\'wed\',\'total\')"><b>'+total+'</b><span>إجمالي الأسر 👆</span></div>'+
+    '<div onclick="openSummaryList(\'wed\',\'kids\')"><b>'+kidsTotal+'</b><span>إجمالي الأولاد 👆</span></div>'+
+    '<div onclick="openSummaryList(\'wed\',\'visited\')"><b>'+visited30+'</b><span>زيارات آخر 30 يوم 👆</span></div>'+
+    '<div onclick="openSummaryList(\'wed\',\'novisit\')"><b>'+noVisit+'</b><span>بدون تاريخ زيارة 👆</span></div>';
 }
 
 function fixWedSticky(){
@@ -1979,10 +2022,10 @@ function updateIftCounters(){
   let visited30=iftFamilies.filter(w=>w.lastVisit&&daysAgo(w.lastVisit)<=30).length;
   let noVisit=iftFamilies.filter(w=>!w.lastVisit).length;
   el.innerHTML=
-    '<div><b>'+total+'</b><span>إجمالي الأسر</span></div>'+
-    '<div><b>'+kidsTotal+'</b><span>إجمالي الأولاد</span></div>'+
-    '<div><b>'+visited30+'</b><span>زيارات آخر 30 يوم</span></div>'+
-    '<div><b>'+noVisit+'</b><span>بدون تاريخ زيارة</span></div>';
+    '<div onclick="openSummaryList(\'ift\',\'total\')"><b>'+total+'</b><span>إجمالي الأسر 👆</span></div>'+
+    '<div onclick="openSummaryList(\'ift\',\'kids\')"><b>'+kidsTotal+'</b><span>إجمالي الأولاد 👆</span></div>'+
+    '<div onclick="openSummaryList(\'ift\',\'visited\')"><b>'+visited30+'</b><span>زيارات آخر 30 يوم 👆</span></div>'+
+    '<div onclick="openSummaryList(\'ift\',\'novisit\')"><b>'+noVisit+'</b><span>بدون تاريخ زيارة 👆</span></div>';
 }
 
 function fixIftSticky(){
