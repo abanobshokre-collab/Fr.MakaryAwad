@@ -49,7 +49,7 @@ label{font-weight:700;color:#333;font-size:13px;display:block;margin-top:4px}
 .home-schedule{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
 
 /* Summary Cards */
-.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}.sum3{grid-template-columns:repeat(3,1fr);margin-top:-2px}
 .sum>div{cursor:pointer;transition:.15s}.sum>div:active{transform:scale(.97)}.sum>div{background:#fff;color:#222;border-radius:14px;padding:12px 8px;text-align:center;border:1px solid #e5d9a0;box-shadow:0 4px 12px rgba(0,0,0,.12)}
 .sum b{font-size:22px;display:block;color:#2b1d0e}
 .sum span{font-size:12px;color:#666;font-weight:700}
@@ -397,6 +397,7 @@ tbody tr:hover{background:#fff3c4}
     <p style="font-size:13px;color:#ffe9a8;margin:6px 0">💡 دوس على اسم الزوج أو الزوجة لفتح بروفايل الأسرة بالكامل (حساب Makary فقط)، أو دوس على اسم أي عمود للترتيب. <button class="ghost sm" onclick="clearWedFilters()">مسح الفلاتر</button></p>
 
     <div id="wedSummary" class="sum"></div>
+    <div id="wedBirthdaySummary" class="sum sum3"></div>
     <input id="wedSearch" placeholder="🔍 ابحث باسم الزوج أو الزوجة أو الأولاد أو الموبيل أو العنوان..." oninput="renderWed()">
     <div class="wed-top-scroll" id="wedTopScroll"><div class="wed-top-scroll-inner" id="wedTopScrollInner"></div></div>
     <div class="table-scroll" id="wedTableScroll">
@@ -1085,7 +1086,7 @@ function filterInputFor(key){
 
 function openSummaryList(section,type){
   let title='', rows=[];
-  const person=(name,phone,extra)=>({name:name||'—',phone:phone||'',extra:extra||''});
+  const person=(name,phone,extra,profile)=>({name:name||'—',phone:phone||'',extra:extra||'',profile:profile});
   if(section==='conf'){
     let today=new Date();
     let list=conf.map((c,i)=>({c:c,i:i}));
@@ -1108,19 +1109,34 @@ function openSummaryList(section,type){
   } else if(section==='wed'||section==='ift'){
     let data=(section==='wed'?newlyweds:iftFamilies), getKids=(section==='wed'?getWedChildren:getIftChildren);
     let list=data.slice();
+    if(section==='wed'&&(type==='bHusband'||type==='bWife'||type==='bKids')){
+      let today=new Date();
+      const isToday=dob=>{ if(!dob) return false; let d=new Date(dob); return d.getDate()===today.getDate()&&d.getMonth()===today.getMonth(); };
+      if(type==='bHusband'){ title='عيد ميلاد الزوج النهاردة 🎂';
+        rows=newlyweds.map((w,i)=>({w:w,i:i})).filter(x=>isToday(x.w.husbandDob))
+          .map(x=>person(x.w.husbandName,x.w.husbandMobile,'🎂 '+esc(x.w.husbandDob||'')+(calcAge(x.w.husbandDob)!==''?' • '+calcAge(x.w.husbandDob)+' سنة':'')+(x.w.wifeName?' • زوج '+esc(x.w.wifeName):''),x.i));
+      } else if(type==='bWife'){ title='عيد ميلاد الزوجة النهاردة 🎂';
+        rows=newlyweds.map((w,i)=>({w:w,i:i})).filter(x=>isToday(x.w.wifeDob))
+          .map(x=>person(x.w.wifeName,x.w.wifeMobile,'🎂 '+esc(x.w.wifeDob||'')+(calcAge(x.w.wifeDob)!==''?' • '+calcAge(x.w.wifeDob)+' سنة':'')+(x.w.husbandName?' • زوجة '+esc(x.w.husbandName):''),x.i));
+      } else { title='عيد ميلاد الأبناء النهاردة 🎂'; rows=[];
+        newlyweds.forEach((w,i)=>{ getWedChildren(w).forEach(k=>{ if(isToday(k.dob)) rows.push(person(k.name,w.husbandMobile||w.wifeMobile,'🎂 '+esc(k.dob||'')+(calcAge(k.dob)!==''?' • '+calcAge(k.dob)+' سنة':'')+(k.schoolYear?' • '+esc(k.schoolYear):'')+'<br>أسرة '+esc(w.husbandName||'')+(w.wifeName?' و '+esc(w.wifeName):''),i)); }); });
+      }
+    } else {
     if(type==='total') title='إجمالي الأسر';
     else if(type==='kids'){title='إجمالي الأولاد'; list=list.filter(w=>(Number(w.childrenCount)||getKids(w).length)>0);}
     else if(type==='visited'){title='زيارات آخر 30 يوم'; list=list.filter(w=>w.lastVisit&&daysAgo(w.lastVisit)<=30);}
     else if(type==='novisit'){title='بدون تاريخ زيارة'; list=list.filter(w=>!w.lastVisit);}
     rows=list.map(w=>{
+      let famIdx=(section==='wed'?newlyweds.indexOf(w):null);
       let kids=getKids(w).map(k=>k.name).filter(Boolean).join(' - ');
       let extra= type==='kids' ? ('الأولاد ('+(Number(w.childrenCount)||getKids(w).length)+')'+(kids?': '+esc(kids):'')) :
                  (w.lastVisit?('آخر زيارة: '+esc(w.lastVisit)):'بدون تاريخ زيارة');
       if(section==='ift'&&w.region) extra+=' • '+esc(w.region);
-      return person((w.husbandName||'—')+(w.wifeName?' و '+w.wifeName:''), w.husbandMobile||w.wifeMobile||'', extra);
+      return person((w.husbandName||'—')+(w.wifeName?' و '+w.wifeName:''), w.husbandMobile||w.wifeMobile||'', extra, famIdx);
     });
+    }
   }
-  let body=rows.length ? rows.map((r,i)=>'<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px 4px;border-bottom:1px solid #eee;text-align:right"><div><b>'+(i+1)+'. '+esc(r.name)+'</b>'+(r.extra?'<div style="color:#666;font-size:13px;margin-top:2px">'+r.extra+'</div>':'')+'</div>'+(r.phone?'<div style="white-space:nowrap">'+waHtml(r.phone)+'<div style="font-size:13px;color:#555">'+esc(r.phone)+'</div></div>':'')+'</div>').join('')
+  let body=rows.length ? rows.map((r,i)=>'<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px 4px;border-bottom:1px solid #eee;text-align:right"><div>'+(role==='admin'&&r.profile!==undefined&&r.profile!==null?'<b style="cursor:pointer;color:#8a6d1a;text-decoration:underline" onclick="openWedProfile('+r.profile+')">'+(i+1)+'. '+esc(r.name)+' 👤</b>':'<b>'+(i+1)+'. '+esc(r.name)+'</b>')+' '+(r.extra?'<div style="color:#666;font-size:13px;margin-top:2px">'+r.extra+'</div>':'')+'</div>'+(r.phone?'<div style="white-space:nowrap">'+waHtml(r.phone)+'<div style="font-size:13px;color:#555">'+esc(r.phone)+'</div></div>':'')+'</div>').join('')
     : '<p style="text-align:center;color:#666;padding:20px">مفيش أسامي في الخانة دي</p>';
   openModal('<h3 style="margin:4px 0 2px;text-align:center">'+title+'</h3><p style="text-align:center;color:#8a6d1a;font-weight:900;margin:0 0 8px">'+rows.length+' اسم</p><div style="max-height:62vh;overflow:auto">'+body+'</div>');
 }
@@ -1632,6 +1648,18 @@ function updateWedCounters(){
     '<div onclick="openSummaryList(\'wed\',\'kids\')"><b>'+kidsTotal+'</b><span>إجمالي الأولاد 👆</span></div>'+
     '<div onclick="openSummaryList(\'wed\',\'visited\')"><b>'+visited30+'</b><span>زيارات آخر 30 يوم 👆</span></div>'+
     '<div onclick="openSummaryList(\'wed\',\'novisit\')"><b>'+noVisit+'</b><span>بدون تاريخ زيارة 👆</span></div>';
+  let bel=document.getElementById('wedBirthdaySummary');
+  if(bel){
+    let today=new Date();
+    const isToday=dob=>{ if(!dob) return false; let d=new Date(dob); return d.getDate()===today.getDate()&&d.getMonth()===today.getMonth(); };
+    let bH=newlyweds.filter(w=>isToday(w.husbandDob)).length;
+    let bW=newlyweds.filter(w=>isToday(w.wifeDob)).length;
+    let bK=newlyweds.reduce((sum,w)=>sum+getWedChildren(w).filter(k=>isToday(k.dob)).length,0);
+    bel.innerHTML=
+      '<div onclick="openSummaryList(\'wed\',\'bHusband\')"><b>'+bH+'</b><span>🎂 عيد ميلاد الزوج النهاردة 👆</span></div>'+
+      '<div onclick="openSummaryList(\'wed\',\'bWife\')"><b>'+bW+'</b><span>🎂 عيد ميلاد الزوجة النهاردة 👆</span></div>'+
+      '<div onclick="openSummaryList(\'wed\',\'bKids\')"><b>'+bK+'</b><span>🎂 عيد ميلاد الأبناء النهاردة 👆</span></div>';
+  }
 }
 
 function fixWedSticky(){
